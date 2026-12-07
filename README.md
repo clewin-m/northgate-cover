@@ -86,6 +86,8 @@ Specification review also caught quote-specific error examples attached to gener
 
 Later review found that policy reads used history copies in a mutable projection; they now read the protected append-only records in one transaction, with a tamper-resistance integration check. Search tests also caught an optional cancellation date declared as a required constructor argument; the DTO was corrected to match OpenAPI. Final verification caught UTF-8 byte decoding missing from a local PowerShell smoke helper; the application response was correct, and only the ignored verification helper changed.
 
+The post-delivery audit reproduced stale date bounds and Scheduled labels across UTC midnight. The frontend now refreshes server context and the current view at midnight, on browser resume, and before actions. Permanent regressions cover the transition and preservation of edited inputs. An initial TypeScript build error in the refresh dispatcher was corrected by using separately typed policy/quote branches.
+
 ## How to run the tests
 
 How to run the backend tests, the frontend tests, and any integration tests.
@@ -110,6 +112,8 @@ docker compose --profile test run --build --rm frontend-tests
 Backend tests live in `prueba/tests/Northgate.Api.Tests/`; the contract script is `prueba/tests/contract.mjs`; Angular unit tests live next to source. Backend tests create isolated temporary SQLite files and do not erase the demo database. Contract/browser smoke checks intentionally create synthetic demo records.
 
 Final verification of approved commit `039d8a4` passed 75 backend cases: 62 API/SQLite integrations, 8 direct domain tests, 2 application-port tests, and 3 dependency-boundary tests. Three Angular date/time unit tests, live contract checks for all ten operations, and all 18 desktop/mobile browser cases passed from a clean technical checkout. Locked native .NET restore/tests and fresh `npm ci`, Angular tests/build also passed. Browser checks cover issuance, review, immediate/scheduled changes, search/filter/pagination, detail navigation, reload, and error recovery.
+
+After the UTC-refresh correction, the rebuilt frontend test container passed 15 Angular cases and all ten live contract operations/payload checks. Native `npm run build`, the web image build, and all 18 real-API desktop/mobile browser cases passed again. Backend source and API schemas did not change; the earlier 75-case backend audit remains the backend evidence. This follow-up was verified in the working checkout, without repeating the earlier clean-checkout/restart exercise.
 
 The detached verification checkout included only committed technical-delivery paths; the questionnaire was excluded. It started without build output, package directories, or database files. API/web images were rebuilt with `--no-cache`, test images were built from the same checkout, and a new SQLite volume was used. An isolated Compose project and temporary port-8081 override kept the existing port-8080 demo intact. Base images were already available locally; this is not a claim of an empty Docker image store.
 
@@ -154,14 +158,18 @@ They cover ordinary issuance, required review, immediate/scheduled endorsements 
 
 Known limits of your solution, what you would do with more time, and anything else the reader should know.
 
-The technical feature increments and clean-checkout verification are complete. This is not a production deployment. R03/R04 support only nondecreasing effective-date entry: after a July 1 endorsement, a subsequently entered June 1 change is rejected, even if June 1 is otherwise valid. Same-day changes are allowed in sequence. Recording cancellation closes further changes immediately, including while cancellation is scheduled for a later date. These are explicit limitations, not unrestricted R03/R04 coverage.
+The planned technical feature increments and clean-checkout verification are complete; this does not mean unrestricted assessment compliance. This is not a production deployment. R03/R04 support only nondecreasing effective-date entry: after a July 1 endorsement, a subsequently entered June 1 change is rejected, even if June 1 is otherwise valid. Same-day changes are allowed in sequence. Recording cancellation closes further changes immediately, including while cancellation is scheduled for a later date. These are explicit limitations, not unrestricted R03/R04 coverage.
+
+The post-delivery UTC-rollover defect has been corrected. Server context is refreshed before actions, at the next UTC midnight calculated from server time, and when the browser resumes. The visible policy, quote, or applied search page is refreshed too; date bounds and Scheduled labels follow the new business date. Refreshes queue behind in-flight actions, preserve existing errors, and retain edited form fields when only the effective-day projection changes. Audit timestamps still display in the user's detected time zone. Fifteen Angular cases now include twelve permanent rollover/resume/input-preservation checks with mocked responses and controlled clocks; those checks are distinct from real-API browser acceptance.
+
+The chronological-entry restriction is retained to bound this exercise. Accepting an earlier change after a later one was booked requires defined timeline recalculation and traceable compensating entries for affected charges/refunds, with reconciliation and cancellation-interaction tests. Removing validation alone would risk inconsistent financial history. [ADR 003](prueba/especificacion/decisions/003-effective-date-ordering.md) records the rationale and extension plan. This is a deferred financial feature, independent of the SQLite provider choice. The assessment explicitly permits cuts when disclosed in the README; R03/R04 remain partial.
 
 | Requirement | Delivery coverage |
 |---|---|
-| R01, R02, R07 | Quote/rating/date/expiry rules, review snapshots/decisions, safe single issuance; exercised through API, SQLite, contract, and real browser checks. |
+| R01, R02, R07 | Core quote/rating/date/expiry rules, review snapshots/decisions, safe single issuance; exercised through API, SQLite, contract, and real browser checks. Permanent frontend regressions cover refreshed date bounds and quote state. |
 | R03 | Endorsement and signed actual-day proration implemented/tested; partial assessment scope because of D07 ordering. |
 | R04 | Refund, scheduled/effective cancellation and blocked later changes implemented/tested; partial assessment scope because of D07 ordering/lock. |
-| R05 | Versions, insured values, movements, audit trace, current/scheduled premium, date-only/local-time display; frozen-clock and browser checks. |
+| R05 | Versions, insured values, movements, audit trace, current/scheduled premium, date-only/local-time display; frozen-clock and browser checks, including permanent component regressions for UTC-rollover labels/current values. |
 | R06 | Literal number/name search, status filtering, stable pagination, empty/error recovery; search/detail parity checked at UTC boundaries. |
 | NFR1, NFR2 | Append-only guards, atomic rollback, restart persistence, consistent machine-readable errors, and meaningful UI recovery; exercised checks passed. |
 

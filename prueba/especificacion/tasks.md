@@ -81,3 +81,24 @@ Before adding endorsement behavior, finish the architecture correction requested
 - [x] Complete root README sections with tools/models, actual corrections, discarded options, verified commands/URL/prerequisites, and limits. Preserve original assessment wording and leave questionnaire work untouched.
 - [x] Report exercised coverage honestly, including partial R03/R04 scope under D07; distinguish clean-checkout technical verification from deployment.
 - [x] Present final diff and results and obtain documentation commit approval (2026-12-07). Do not push or rewrite history.
+
+## Post-delivery requirement audit
+
+- [x] Re-read the original statement and cross-check R01-R07/NFR1-NFR2 against Domain, API, persistence, Angular, tests, and delivery evidence at `5b003da`.
+- [x] Rerun 75 backend cases, 3 committed Angular cases, all ten live contract operations, and all 18 real-API desktop/mobile cases; all pass.
+- [x] Reproduce the UTC-rollover cached-context UI mismatch in an isolated component diagnostic; remove the temporary test from the verification checkout. This diagnostic observes a defect, not a corrected behavior.
+- [x] Correct stale contract prose that still called search planned and called the captured runtime instant frozen. No transport or runtime change.
+- [x] Refresh the business-date context/date bounds and scheduled labels across a UTC day change, preserving edited form data; add twelve permanent regression checks (fifteen Angular cases total).
+- [x] Record the user's decision to retain D07 as disclosed partial R03/R04 scope; document the financial rationale and future extension in ADR 003. Unrestricted timeline insertion remains deferred.
+
+## UTC rollover correction plan
+
+- Refresh server context before actions, at the server-derived UTC midnight, and on browser resume; refresh the visible policy/quote/list too.
+- Queue a refresh if an action is in flight, retain existing error feedback, and dispose timers/listeners/subscriptions with their owner.
+- Update untouched default dates/values while preserving edited fields when only the effective-day projection changes.
+- Add permanent component/timer/resume/input-preservation regression checks, then run Angular build/tests, live contract and real-browser regressions. No backend, money, history, or API-schema change is planned.
+
+- [x] Implement server-derived midnight/resume/action refresh, queued requests, cleanup, and preservation of edited fields/error feedback.
+- [x] Pass fifteen Angular cases, native production build, web image build, and all ten live OpenAPI operation/payload checks.
+- [x] Complete all eighteen real-API desktop/mobile browser regressions and scoped documentation/diff checks.
+- [x] Present the correction and retained D07 rationale; obtain separate commit approval (2026-12-07). Do not push.

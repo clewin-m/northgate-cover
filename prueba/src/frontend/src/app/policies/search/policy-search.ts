@@ -18,6 +18,7 @@ export class PolicySearch {
   readonly date = calendarDate;
   readonly form = this.fb.nonNullable.group({ search: [''], status: this.fb.nonNullable.control<PolicySummary['status'] | ''>(''), pageSize: [20] });
   private applied: PolicySearchInput = {};
+  private refreshPending = false;
 
   constructor() {
     const query = new URLSearchParams(location.search);
@@ -31,6 +32,7 @@ export class PolicySearch {
   search() { this.load(this.input(1)); }
   clear() { this.form.setValue({ search: '', status: '', pageSize: 20 }); this.search(); }
   goToPage(page: number) { this.load({ ...this.applied, page }); }
+  refresh() { if (this.problem()) return; if (this.busy()) this.refreshPending = true; else this.load(this.applied); }
   firstRow(page: PolicyPage) { return page.items.length ? (page.page - 1) * page.pageSize + 1 : 0; }
   lastRow(page: PolicyPage) { return page.items.length ? this.firstRow(page) + page.items.length - 1 : 0; }
   errors(field: string) { return this.problem()?.errors[field] ?? []; }
@@ -43,12 +45,15 @@ export class PolicySearch {
         const query = new URLSearchParams({ view: 'policies' });
         for (const [key,value] of Object.entries(input)) if (value !== undefined && value !== '') query.set(key,String(value));
         history.replaceState(null, '', `?${query}`);
+        this.drainRefresh();
       },
       error: (response: HttpErrorResponse) => {
         this.busy.set(false); this.result.set(null);
         this.problem.set(response.error?.code ? response.error : { type: 'urn:northgate-cover:problem:service-unavailable', title: 'Search unavailable', status: response.status || 503, detail: 'The policy service could not be reached. Try the search again.', code: 'SERVICE_UNAVAILABLE', traceId: 'unavailable', errors: {} });
         setTimeout(() => document.querySelector<HTMLElement>('app-policy-search [aria-invalid="true"]')?.focus());
+        this.refreshPending = false;
       }
     });
   }
+  private drainRefresh() { if (this.refreshPending) { this.refreshPending = false; this.refresh(); } }
 }
