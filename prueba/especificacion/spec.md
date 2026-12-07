@@ -1,6 +1,6 @@
 # Small business policies specification
 
-Status: baseline approved on 2026-12-07, including SQLite, and committed as `b5a7131` before implementation. The quote/review/issuance, endorsement, cancellation, history, and search operations are implemented (subject to D07). Actual verification and pending final delivery criteria are tracked in `tasks.md` and `ai-log.md`.
+Status: baseline approved on 2026-12-07, including SQLite, and committed as `b5a7131` before implementation. The quote/review/issuance, endorsement, cancellation, history, and search operations are implemented, subject to D07's partial R03/R04 scope. Clean-checkout technical verification passed at approved `039d8a4`; final documentation commit approval was received on 2026-12-07. Actual evidence and limits are tracked in `tasks.md` and `ai-log.md`.
 
 ## Scope and authority
 

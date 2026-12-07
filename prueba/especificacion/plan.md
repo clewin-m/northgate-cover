@@ -1,6 +1,6 @@
 # Implementation and delivery plan
 
-Status: baseline and SQLite approved on 2026-12-07; specification-only commit `b5a7131` preceded implementation. Approved feature commits are `e06d16f` (first slice/architecture), `d0b3876` (endorsement), and `9e998c9` (cancellation). History/search is implemented and verified, awaiting separate commit approval. Final clean-checkout delivery acceptance remains pending; evidence is recorded in `ai-log.md`.
+Status: baseline and SQLite approved on 2026-12-07; specification-only commit `b5a7131` preceded implementation. Approved feature commits are `e06d16f` (first slice/architecture), `d0b3876` (endorsement), `9e998c9` (cancellation), and `039d8a4` (history/search). Clean-checkout technical verification of `039d8a4` passed; the user approved the final documentation commit on 2026-12-07. Evidence and limits are recorded in `ai-log.md`.
 
 ## Architecture
 
@@ -41,7 +41,7 @@ The verified setup uses two Compose services: `web` (Angular production build, s
 
 Use multi-stage images with pinned compatible versions. During the first slice, add one-shot Compose test services for .NET unit/integration tests and Angular tests plus contract regeneration/freshness. Tests must use temporary data, not the demo volume. Document actual commands after executing them. Do not silently delete persistent volumes as part of normal startup or tests.
 
-At initial inspection the Docker Linux engine was unavailable; a later sandboxed check was denied access. An approved tool invocation subsequently reached Docker, and the real Compose builds/startup/test services passed. Native .NET/Angular startup and the actual development proxy were also smoke-tested. The final clean-checkout acceptance remains reserved for delivery after implementation increments are approved and committed; container builds from scoped source are not presented as that final Git checkout test.
+At initial inspection the Docker Linux engine was unavailable; a later sandboxed check was denied access. An approved tool invocation subsequently reached Docker, and real Compose builds/startup/test services passed. Native .NET/Angular startup and the development proxy were smoke-tested during the first increment. Final verification then used a detached sparse technical checkout of approved `039d8a4`, fresh package/output directories, no-cache application image builds, an isolated port-8081 Compose project/new volume, all container/native tests, real Chrome flows, and an API/web restart with exact saved-response comparison. Questionnaire paths were excluded. Base images were available locally; no empty-image-store or production acceptance claim is made.
 
 Backend checks cover rating/date boundaries, review/expiry transitions, transactions, concurrency, append-only guards, and the selected real database provider. Frontend checks cover typed request/response handling, validation errors, date/time formatting, and state transitions. Browser acceptance uses the running real API; test HTTP mocks do not count as end-to-end evidence.
 

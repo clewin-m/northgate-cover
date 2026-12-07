@@ -70,13 +70,14 @@ Before adding endorsement behavior, finish the architecture correction requested
 - [x] Update all ten OpenAPI operation delivery statuses and regenerate unchanged transport shapes.
 - [x] Complete final container/contract/browser checks: 75 backend tests, 3 Angular tests, all ten runtime operations/response checks, and 18 real desktop/mobile cases passed; inspect search/empty screenshots once.
 - [x] Present diff and live walkthrough; obtain history/search commit approval (2026-12-07).
+- [x] Create the approved history/search commit (`039d8a4`).
 
 ## Increment 5: final reserved verification
 
-- [ ] Stop optional work when the final 30-minute reserve begins.
-- [ ] Reproduce the selected setup from a clean checkout of approved commits without untracked dependencies.
-- [ ] Run documented backend/frontend/integration/contract commands and real-browser smoke against the API.
-- [ ] Restart services and verify persistent records; do not erase the demo volume.
-- [ ] Complete root README sections for the technical exercise, including tools/models, actual user corrections, options discarded, exact verified commands/URL/prerequisites, and limits. Preserve original assessment wording and leave questionnaire work untouched.
-- [ ] Report requirement coverage honestly, including D07 and any deferred requirement; distinguish local verification from deployment.
-- [ ] Present final diff and results and obtain commit approval. Do not push or rewrite history.
+- [x] Stop optional feature work for the final reserved verification phase.
+- [x] Reproduce the selected setup from a clean detached technical checkout at `039d8a4`, excluding questionnaire paths, without copied build/package/database artifacts.
+- [x] Run documented container/native restore/test/build commands and all 18 real-browser cases against the isolated API; all 75 backend, 3 Angular, and ten-operation contract checks pass.
+- [x] Restart API/web services and verify exact saved quote/policy JSON, search and mutation lock; preserve both SQLite volumes and the original demo.
+- [x] Complete root README sections with tools/models, actual corrections, discarded options, verified commands/URL/prerequisites, and limits. Preserve original assessment wording and leave questionnaire work untouched.
+- [x] Report exercised coverage honestly, including partial R03/R04 scope under D07; distinguish clean-checkout technical verification from deployment.
+- [x] Present final diff and results and obtain documentation commit approval (2026-12-07). Do not push or rewrite history.
