@@ -3,7 +3,7 @@
   "info": {
     "title": "Northgate Cover API",
     "version": "1.0.0",
-    "description": "Contract-first baseline. Nine operations are implemented, including endorsement and cancellation; search remains planned. English messages; synthetic single agent; EUR money strings; UTC audit instants; date-only coverage values. See api.md and spec.md for business rules and delivery restrictions."
+    "description": "Contract-first baseline. All ten operations are implemented. English messages; synthetic single agent; EUR money strings; UTC audit instants; date-only coverage values. See api.md and spec.md for business rules and delivery restrictions, including chronological change entry."
   },
   "servers": [{"url": "/", "description": "Same-origin application host"}],
   "security": [],
@@ -102,7 +102,7 @@
       "get": {
         "operationId": "searchPolicies", "tags": ["Policies"], "summary": "Search policies and filter by date-derived status",
         "description": "Case-insensitive substring match against policy number OR business name. Order by policy number ascending, then ID. Empty/out-of-range pages retain totalCount. Status uses the UTC business date.",
-        "x-delivery-status": "planned", "x-requirements": ["R06", "NFR2"],
+        "x-delivery-status": "implemented", "x-requirements": ["R06", "NFR2"],
         "parameters": [
           {"name": "search", "in": "query", "schema": {"type": "string", "maxLength": 200}, "description": "Trimmed substring; empty means no search filter"},
           {"name": "status", "in": "query", "schema": {"$ref": "#/components/schemas/PolicyStatus"}},

@@ -1,6 +1,6 @@
 # Angular-API contract
 
-Status: baseline approved on 2026-12-07 and committed before implementation. `openapi.json` is the machine-readable authority for shapes; `../spec.md` defines business semantics. Nine operations, including endorsement and cancellation, are implemented; search remains planned. Both files must change together when semantics or schemas change.
+Status: baseline approved on 2026-12-07 and committed before implementation. `openapi.json` is the machine-readable authority for shapes; `../spec.md` defines business semantics. All ten operations are implemented. Both files must change together when semantics or schemas change. D07's ordering restrictions and final delivery verification limits remain explicit.
 
 ## Conventions
 
@@ -63,7 +63,11 @@ Example endorsement input: `{"insuredValue":"200000.00","effectiveDate":"2027-07
 
 `status` is calculated using the UTC business date. `coverageHasStarted` distinguishes future-start policies, while `scheduledCancellationDate` is present when a cancellation has been recorded. Use the field with status to distinguish scheduled from effective cancellation. Current annual premium is zero after effective cancellation; otherwise use the version effective today, or the initial agreed version before start.
 
-Search is case-insensitive substring matching on policy number OR business name, combined with an optional exact status filter. Defaults are page 1, pageSize 20; maximum pageSize 100. Order by policy number ascending, then ID. Beyond the final page return an empty `items` array with the actual `totalCount`. Invalid page/pageSize/status returns 400.
+Search is implemented as case-insensitive literal substring matching on policy number OR business name, combined with an optional exact status filter. Whitespace is trimmed; blank search means no text filter. Matching uses ordinal case-insensitive comparison, including non-ASCII case pairs; `%` and `_` are literal characters, not wildcards. Status accepts exactly `active`, `cancelled`, or `expired`; numeric, unknown, empty, or repeated status values fail validation. Defaults are page 1, pageSize 20; maximum pageSize 100. Order by policy number ascending, then ID. Beyond the final page return an empty `items` array with the actual `totalCount`. Invalid page/pageSize/status returns 400.
+
+Count, selected IDs, and their financial/history-derived projections are read in one database snapshot. The SQLite adapter owns query SQL and its case-matching function; the Application search handler uses a provider-independent port. It applies the same frozen UTC instant to status and current-premium projection. Search/detail parity tests cover future coverage, scheduled endorsements/cancellation, effective cancellation, expiry, and cancelled status after term end.
+
+Under the existing current-version projection rule, an expired uncancelled policy retains its last annual premium as a historical reference. The detail UI labels it Last annual premium and explicitly shows that cover has ended; this does not extend coverage or allow mutations. Cancelled policies return zero premium after their cancellation date.
 
 ## Consistent errors
 

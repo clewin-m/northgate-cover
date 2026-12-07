@@ -1,6 +1,6 @@
 # Implementation and delivery plan
 
-Status: baseline and SQLite approved on 2026-12-07; specification-only commit `b5a7131` preceded implementation. The approved first slice and architecture correction were committed as `e06d16f`, and the approved endorsement block as `d0b3876`. Cancellation is implemented and verified, awaiting separate commit approval; evidence is recorded in `ai-log.md`.
+Status: baseline and SQLite approved on 2026-12-07; specification-only commit `b5a7131` preceded implementation. Approved feature commits are `e06d16f` (first slice/architecture), `d0b3876` (endorsement), and `9e998c9` (cancellation). History/search is implemented and verified, awaiting separate commit approval. Final clean-checkout delivery acceptance remains pending; evidence is recorded in `ai-log.md`.
 
 ## Architecture
 

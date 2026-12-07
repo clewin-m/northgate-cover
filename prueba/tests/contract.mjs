@@ -87,7 +87,7 @@ for (const item of Object.values(contract.paths)) for (const operation of Object
 }
 console.log(`PASS: ${implemented.length} implemented operation IDs, paths, request/response types, formats and enums match runtime OpenAPI`);
 const pending = Object.values(contract.paths).flatMap(item => Object.values(item)).filter(op=>op['x-delivery-status']==='planned').map(op=>op.operationId);
-console.log(`PENDING operations: ${pending.join(', ')}`);
+console.log(`PENDING operations: ${pending.length ? pending.join(', ') : 'none'}`);
 async function request(method,path,body,operationId,status) {
   const response = await fetch(`${base}${path}`, {method,headers:body === undefined ? {} : {'content-type':'application/json'},body:body === undefined ? undefined : JSON.stringify(body)});
   assert.equal(response.status,status, `${method} ${path}: ${await response.clone().text()}`);
@@ -119,3 +119,11 @@ assert.equal(cancelled.version,3); assert.equal(cancelled.status,'cancelled'); a
 await request('POST',`/api/policies/${policy.id}/cancellations`,{effectiveDate:context.businessDate,reason:'Synthetic duplicate cancellation.',expectedVersion:3},'cancelPolicy',409);
 await request('POST',`/api/policies/${policy.id}/endorsements`,{insuredValue:'100000.00',effectiveDate:context.businessDate,reason:'Synthetic forbidden change.',expectedVersion:3},'endorsePolicy',409);
 console.log('PASS: cancellation success, repeat rejection and post-cancellation endorsement schemas');
+
+const policyPage = await request('GET',`/api/policies?search=${encodeURIComponent(policy.policyNumber)}&status=cancelled&page=1&pageSize=1`,undefined,'searchPolicies',200);
+assert.equal(policyPage.totalCount,1); assert.equal(policyPage.items[0].id,policy.id); assert.equal(policyPage.items[0].annualPremiumInForce,'0.00');
+const emptyPage = await request('GET',`/api/policies?search=${encodeURIComponent(policy.policyNumber)}&page=2&pageSize=1`,undefined,'searchPolicies',200);
+assert.equal(emptyPage.totalCount,1); assert.equal(emptyPage.items.length,0);
+await request('GET','/api/policies?page=0',undefined,'searchPolicies',400);
+await request('GET','/api/policies?status=0',undefined,'searchPolicies',400);
+console.log('PASS: search, out-of-range page and invalid-query payload schemas');

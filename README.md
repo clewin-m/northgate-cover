@@ -36,7 +36,7 @@ Summarize your specification for the technical exercise: scope, the main require
 
 The [specification](prueba/especificacion/spec.md) defines R01-R07 and NFR1-NFR2 with measurable criteria, assumptions, and examples. The approved baseline was committed as `b5a7131` before application implementation.
 
-Angular calls the .NET API to create a quote, approve/reject required review, issue a policy once, and retrieve its version and premium movement history. Endorsements add insured-value changes and signed prorated movements. Cancellation adds a prorated refund based on the premium effective at cancellation, a zero-premium version, scheduled/effective status, and closed-change enforcement. Both mutations check the concurrency version and preserve immutable history. File-backed SQLite persists data across restarts. Search/pagination (R06) remains pending. R03/R04 have the chronological-entry restriction described below.
+Angular calls the .NET API to create a quote, approve/reject required review, issue a policy once, and retrieve its version and premium movement history. Endorsements add insured-value changes and signed prorated movements. Cancellation adds a prorated refund based on the premium effective at cancellation, a zero-premium version, scheduled/effective status, and closed-change enforcement. Both mutations check the concurrency version and preserve immutable history. Policy search supports literal case-insensitive names/numbers, status filtering, stable pagination, empty/error states, and navigation to full history. File-backed SQLite persists data across restarts. Final clean-checkout delivery acceptance remains pending; R03/R04 have the chronological-entry restriction described below.
 
 The [OpenAPI 3.1 contract](prueba/especificacion/contracts/openapi.json) contains the complete target API and marks implemented versus planned operations. Angular transport types are generated from it. Tests compare runtime API operation/parameter/required-field/type/format/enum shapes and validate actual responses against the committed JSON schemas. Financial calculations use decimal arithmetic in Domain and integer-cent financial columns in Infrastructure; amounts travel as exact two-decimal strings.
 
@@ -45,7 +45,7 @@ The backend structure was revised after the user's architecture review. It is on
 | Project | Owns |
 |---|---|
 | `Northgate.Domain` | Quote/Policy aggregates, rating, insured-value/money/term value objects, review/issuance rules, immutable history. No HTTP, JSON, configuration, or database-provider dependency. |
-| `Northgate.Application` | Focused create/get/review/issue/endorse/cancel use cases, module repository/read ports, clock/actor coordination, and the atomic unit-of-work interface. References Domain. |
+| `Northgate.Application` | Focused create/get/review/issue/endorse/cancel/search use cases, module repository/read ports, clock/actor coordination, and the atomic unit-of-work interface. References Domain. |
 | `Northgate.Infrastructure` | The only data-access implementation: SQLite connections, migrations, transactions, numbering, module repositories/readers, independent persistence records, and provider-error translation. References Application/Domain. |
 | `Northgate.Api` | Thin module controllers, separate request/response DTO files, mapping, JSON/OpenAPI metadata, HTTP errors, and dependency composition. Infrastructure is selected only at composition/startup. |
 
@@ -64,6 +64,7 @@ The significant decisions you made, and why.
 - Change the OpenAPI contract, generated transport types, implementation, and relevant checks together whenever a schema changes. The original assessment remains unchanged.
 - Endorsements use the annual-premium difference times remaining days divided by actual term days (365 or 366), rounded once away from zero to cents. Positive, negative, and zero movements are retained. Future versions do not change today's displayed values. Policy history is read from guarded append-only records, independently of mutable projection copies.
 - Cancellation refunds the premium effective on its date, including accepted endorsements. It appends a negative movement and a zero-premium version in the same transaction. A scheduled cancellation keeps current status/premium until its effective UTC business date but closes further changes immediately. Cancelled status remains cancelled after the original term ends.
+- Search uses a provider-independent Application query port. The SQLite adapter owns literal ordinal case-insensitive matching, date-derived filtering, and the coherent count/page read transaction. Policy-number order is stable, and out-of-range pages retain the true total count. Expired uncancelled policies retain their last annual premium as a labelled historical reference; cover remains ended and changes are prohibited.
 
 ## Options discarded
 
@@ -104,7 +105,7 @@ docker compose --profile test run --build --rm frontend-tests
 
 Backend tests live in `prueba/tests/Northgate.Api.Tests/`; the contract script is `prueba/tests/contract.mjs`; Angular unit tests live next to source. Backend tests create isolated temporary SQLite files and do not erase the demo database. Contract/browser smoke checks intentionally create synthetic demo records.
 
-The cancellation increment passes 59 backend cases: 46 API/SQLite integrations, 8 direct domain tests, 2 application-port tests, and 3 dependency-boundary tests. Three Angular date/time unit tests, live contract checks for nine operations, and all 14 desktop/mobile browser cases also pass. Existing pre-refactor quote/policy response data was preserved exactly across the retained-volume architecture upgrade. Browser checks include issuance, review, immediate/scheduled endorsement and cancellation, reload, and server-error/input retention. These are scoped verification results; final clean-checkout acceptance remains pending.
+The history/search increment passes 75 backend cases: 62 API/SQLite integrations, 8 direct domain tests, 2 application-port tests, and 3 dependency-boundary tests. Three Angular date/time unit tests, live contract checks for all ten operations, and all 18 desktop/mobile browser cases also pass. Existing pre-refactor quote/policy response data was preserved exactly across the retained-volume architecture upgrade. Browser checks include issuance, review, immediate/scheduled changes, policy search/filter/pagination, detail navigation, reload, and error recovery. These are scoped verification results; final clean-checkout acceptance remains pending.
 
 Normal service stop preserves the named database volume:
 
@@ -139,13 +140,15 @@ npm ci
 npm run test:e2e
 ```
 
-They cover ordinary issuance, required review, immediate/scheduled endorsements and cancellations, reload persistence, and server-error/input retention at desktop and mobile widths. Cancellation checks also verify closed change forms and that an error in one form does not mark the other form invalid. Verification results and distinctions between native, container, browser, and final clean-checkout evidence are recorded in the AI log. Final clean-checkout verification remains reserved for delivery after approved increments are committed.
+They cover ordinary issuance, required review, immediate/scheduled endorsements and cancellations, reload persistence, and server-error/input retention at desktop and mobile widths. Cancellation checks verify closed change forms and error isolation. Search checks exercise mixed-case matching, pagination, cancelled filtering, opening history, restored filters/page, empty results, and invalid-query recovery; fixture policies are created through the real API. Verification results and distinctions between native, container, browser, and final clean-checkout evidence are recorded in the AI log. Final clean-checkout verification remains reserved for delivery after approved increments are committed.
 
 ## Observations
 
 Known limits of your solution, what you would do with more time, and anything else the reader should know.
 
-Three increments are implemented; this is not a completed assessment submission or production deployment. R06 and final delivery verification remain pending. R03/R04 support only nondecreasing effective-date entry: after a July 1 endorsement, a subsequently entered June 1 change is rejected, even if June 1 is otherwise valid. Same-day changes are allowed in sequence. Recording cancellation closes further changes immediately, including while cancellation is scheduled for a later date. These are explicit limitations, not unrestricted R03/R04 coverage.
+The feature increments are implemented; final clean-checkout acceptance and delivery documentation review remain pending. This is not a production deployment. R03/R04 support only nondecreasing effective-date entry: after a July 1 endorsement, a subsequently entered June 1 change is rejected, even if June 1 is otherwise valid. Same-day changes are allowed in sequence. Recording cancellation closes further changes immediately, including while cancellation is scheduled for a later date. These are explicit limitations, not unrestricted R03/R04 coverage.
+
+Search scans the SQLite JSON projection fields and loads protected histories for at most the selected page of 100 policies. This keeps the small exercise implementation compatible with existing records; it is not a scalable search benchmark. A larger workload should use an indexed read projection, measured query plans, and provider-specific migration/concurrency tests before changing the approved single-instance storage design.
 
 The production npm dependency audit reported zero findings. Ten moderate development-tool advisories remain in the Angular CLI dependency tree; no claim of a clean full dependency audit is made. The reported critical Vitest and high tar findings were addressed, and updated .NET packages build without advisory warnings. No throughput benchmark or production operational acceptance is claimed.
 

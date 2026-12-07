@@ -48,6 +48,8 @@ SQLite remains approved and is the only implemented provider. A future PostgreSQ
 
 ## Observed verification
 
+The later search increment follows the same boundaries: a module controller maps query inputs to `SearchPoliciesHandler`, which uses `IPolicySearchReader`. The SQLite adapter owns SQL, Unicode-aware ordinal case matching, stable ordering, and the coherent read transaction. Status filtering necessarily expresses the date predicates in SQL; frozen-clock integration tests compare every returned summary field with policy detail to guard parity with Domain. Only selected-page policies have protected history loaded. The JSON scan is a deliberate small-exercise tradeoff, not a performance claim; an indexed read projection is deferred.
+
 - Docker backend suite: 33 passed, including the original API/SQLite regressions, direct domain tests, application tests through in-memory test ports, dependency-boundary tests, version-1 number migration, and transactional counter rollback.
 - OpenAPI/type freshness and all seven implemented runtime operation/parameter/required-field/type/format/enum shapes passed, together with selected real response-schema checks. No public contract or frontend transport changes were needed.
 - All six desktop/mobile Angular browser cases passed against the refactored Compose API.

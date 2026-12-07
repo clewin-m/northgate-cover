@@ -60,13 +60,16 @@ Before adding endorsement behavior, finish the architecture correction requested
 - [x] Update OpenAPI, regenerate unchanged transport shapes, and verify nine runtime operations plus actual cancellation/error response schemas.
 - [x] Complete real desktop/mobile browser flows and bounded screenshot review (14 browser cases passed).
 - [x] Present the final diff/check results and live walkthrough; obtain cancellation commit approval (2026-12-07).
+- [x] Create the approved cancellation commit (`9e998c9`).
 
 ## Increment 4: history and search
 
-- [ ] Complete versions/movements and premium-in-force display, including all time-zone/date-only behavior (R05).
-- [ ] Add policy number/name search, status filter, stable pagination, empty states, and invalid-query errors (R06).
-- [ ] Verify current/future/cancelled/expired projections with a frozen clock.
-- [ ] Update OpenAPI, regenerate types, run relevant checks, and obtain commit approval.
+- [x] Complete version insured-value display and distinguish newly issued, existing, and expired policy detail; retain movement audit/time-zone/date-only behavior (R05).
+- [x] Add policy number/name search, status filter, stable pagination, empty states, and invalid-query errors (R06).
+- [x] Verify current/future/cancelled/expired projections and search/detail parity with a frozen clock (75 native backend cases passed after C17).
+- [x] Update all ten OpenAPI operation delivery statuses and regenerate unchanged transport shapes.
+- [x] Complete final container/contract/browser checks: 75 backend tests, 3 Angular tests, all ten runtime operations/response checks, and 18 real desktop/mobile cases passed; inspect search/empty screenshots once.
+- [x] Present diff and live walkthrough; obtain history/search commit approval (2026-12-07).
 
 ## Increment 5: final reserved verification
 

@@ -5,6 +5,8 @@ using Northgate.Application.Quotes.Persistence;
 using Northgate.Application.Shared;
 using Northgate.Infrastructure.Persistence.Sqlite;
 using Northgate.Infrastructure.Policies.Persistence;
+using Northgate.Infrastructure.Policies.Search;
+using Northgate.Application.Policies.Search;
 using Northgate.Infrastructure.Quotes.Persistence;
 
 namespace Northgate.Infrastructure;
@@ -19,6 +21,7 @@ public static class DependencyInjection
         services.AddSingleton<IUnitOfWorkFactory, SqliteUnitOfWorkFactory>();
         services.AddSingleton<IQuoteReader, SqliteQuoteReader>();
         services.AddSingleton<IPolicyReader, SqlitePolicyReader>();
+        services.AddSingleton<IPolicySearchReader, SqlitePolicySearchReader>();
         services.AddSingleton<IPersistenceHealthCheck, SqliteHealthCheck>();
         return services;
     }

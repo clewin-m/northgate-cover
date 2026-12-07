@@ -1,0 +1,23 @@
+<section aria-label="Policy search" [attr.aria-busy]="busy()">
+  <form [formGroup]="form" (ngSubmit)="search()">
+    <div class="filters"><div><label for="policySearch">Policy number or business name</label><input id="policySearch" formControlName="search" maxlength="200" placeholder="Enter all or part of a name or number" [attr.aria-invalid]="errors('search').length ? true : null" aria-describedby="search-error" /><div id="search-error" class="field-error">@for(message of errors('search');track message){<p>{{message}}</p>}</div></div>
+    <div><label for="policyStatus">Policy status</label><select id="policyStatus" formControlName="status" [attr.aria-invalid]="errors('status').length ? true : null" aria-describedby="status-error"><option value="">All statuses</option><option value="active">Active</option><option value="cancelled">Cancelled</option><option value="expired">Expired</option></select><div id="status-error" class="field-error">@for(message of errors('status');track message){<p>{{message}}</p>}</div></div>
+    <div><label for="policyPageSize">Policies per page</label><select id="policyPageSize" formControlName="pageSize" [attr.aria-invalid]="errors('pageSize').length ? true : null" aria-describedby="size-error"><option [ngValue]="5">5</option><option [ngValue]="20">20</option><option [ngValue]="50">50</option><option [ngValue]="100">100</option></select><div id="size-error" class="field-error">@for(message of errors('pageSize');track message){<p>{{message}}</p>}</div></div></div>
+    <div class="actions"><button type="submit" [disabled]="busy()">Search policies</button><button type="button" class="secondary" (click)="clear()" [disabled]="busy()">Clear filters</button></div>
+  </form>
+  @if(problem(); as error){<section class="notice error" role="alert"><h2>{{error.title}}</h2><p>{{error.detail}}</p><small>Reference: {{error.traceId}}</small>@for(message of errors('page');track message){<p>{{message}}</p>}<button type="button" class="secondary" (click)="search()" [disabled]="busy()">Return to first page</button></section>}
+  @if(busy()){<p role="status">Loading policies...</p>}
+  @if(result(); as page){
+    <p class="result-count" role="status">Showing {{firstRow(page)}} to {{lastRow(page)}} of {{page.totalCount}} policies. Page {{page.page}}.</p>
+    @if(page.items.length){
+      <p>Premiums show the amount in force, the agreed amount before cover starts, or the last annual premium after expiry. Open a policy to view its full history.</p>
+      <table><thead><tr><th>Policy</th><th>Business</th><th>Status</th><th>Cover period</th><th>Annual premium</th></tr></thead><tbody>
+      @for(policy of page.items;track policy.id){<tr><td data-label="Policy"><button class="policy-link" type="button" (click)="opened.emit(policy.id)" [disabled]="busy()">{{policy.policyNumber}}</button></td><td data-label="Business">{{policy.businessName}}</td><td data-label="Status">{{policy.status}}@if(!policy.coverageHasStarted){<small>Cover starts {{date(policy.startDate)}}</small>}@if(policy.scheduledCancellationDate){<small>Cancellation date: {{date(policy.scheduledCancellationDate)}}</small>}</td><td data-label="Cover period">{{date(policy.startDate)}} &ndash; {{date(policy.endDate)}}</td><td data-label="Annual premium">{{money(policy.annualPremiumInForce)}}</td></tr>}
+      </tbody></table>
+    } @else {
+      <h2>{{page.totalCount ? 'No policies on this page' : 'No matching policies'}}</h2><p>{{page.totalCount ? 'Return to the first page to see matching policies.' : 'Try another name, policy number, or status. Clear filters to see all policies.'}}</p>
+      @if(page.totalCount){<button type="button" class="secondary" (click)="goToPage(1)" [disabled]="busy()">Return to first page</button>}
+    }
+    <nav aria-label="Policy result pages"><button type="button" class="secondary" (click)="goToPage(page.page-1)" [disabled]="busy() || page.page <= 1">Previous page</button><button type="button" class="secondary" (click)="goToPage(page.page+1)" [disabled]="busy() || page.page * page.pageSize >= page.totalCount">Next page</button></nav>
+  }
+</section>

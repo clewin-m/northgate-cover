@@ -5,15 +5,19 @@ import { Observable } from 'rxjs';
 import { Api, Context, Policy, Problem, Quote, QuoteInput, EndorseInput, CancelInput } from './api';
 import { EndorsementForm } from './policies/endorsement-form';
 import { CancellationForm } from './policies/cancellation-form';
+import { PolicySearch } from './policies/search/policy-search';
 import { calendarDate, displayZone, euros, instant } from './display';
 
-@Component({ selector: 'app-root', imports: [ReactiveFormsModule, EndorsementForm, CancellationForm], templateUrl: './app.html', styleUrl: './app.css' })
+@Component({ selector: 'app-root', imports: [ReactiveFormsModule, EndorsementForm, CancellationForm, PolicySearch], templateUrl: './app.html', styleUrl: './app.css' })
 export class App {
   private readonly api = inject(Api);
   private readonly fb = inject(FormBuilder);
   readonly context = signal<Context | null>(null);
   readonly quote = signal<Quote | null>(null);
   readonly policy = signal<Policy | null>(null);
+  readonly justIssued = signal(false);
+  readonly searchView = signal(false);
+  private searchLocation = '?view=policies';
   readonly problem = signal<Problem | null>(null);
   readonly busy = signal(false);
   readonly confirmation = signal('');
@@ -30,6 +34,7 @@ export class App {
       const query = new URLSearchParams(location.search);
       if (query.has('policy')) this.run(this.api.policy(query.get('policy')!), value => this.policy.set(value));
       else if (query.has('quote')) this.run(this.api.quote(query.get('quote')!), value => this.quote.set(value));
+      else if (query.get('view') === 'policies') this.searchView.set(true);
     });
   }
   create() {
@@ -41,9 +46,19 @@ export class App {
     this.reason.markAsTouched(); if (this.reason.invalid || !this.reason.value.trim() || this.busy()) return;
     this.run(this.api.review(this.quote()!.id, { decision, reason: this.reason.value.trim() }), quote => this.quote.set(quote));
   }
-  issue() { if (!this.busy()) this.run(this.api.issue(this.quote()!.id), policy => { this.policy.set(policy); this.quote.set(null); this.location('policy', policy.id); }); }
+  issue() { if (!this.busy()) this.run(this.api.issue(this.quote()!.id), policy => { this.justIssued.set(true); this.policy.set(policy); this.quote.set(null); this.location('policy', policy.id); }); }
   openExisting() { const id = this.problem()?.existingPolicyId; if (id) this.openPolicy(id); }
-  openPolicy(id: string) { this.run(this.api.policy(id), policy => { this.policy.set(policy); this.quote.set(null); this.location('policy', policy.id); }); }
+  openPolicy(id: string) {
+    if (this.searchView()) this.searchLocation = location.search;
+    this.confirmation.set('');
+    this.justIssued.set(false);
+    this.run(this.api.policy(id), policy => { this.policy.set(policy); this.quote.set(null); this.searchView.set(false); this.location('policy', policy.id); });
+  }
+  showSearch() {
+    if (this.busy()) return;
+    this.quote.set(null); this.policy.set(null); this.problem.set(null); this.confirmation.set('');
+    history.replaceState(null, '', this.searchLocation); this.searchView.set(true);
+  }
   endorse(input: EndorseInput) {
     this.mutationForm.set('endorsement');
     this.confirmation.set('');
@@ -62,7 +77,7 @@ export class App {
       this.confirmation.set(`Cancellation recorded: ${this.money(movement.amount)} refund movement, effective ${this.date(movement.effectiveDate)}. Further changes are closed.`);
     });
   }
-  reset() { this.quote.set(null); this.policy.set(null); this.problem.set(null); this.confirmation.set(''); history.replaceState(null, '', location.pathname); }
+  reset() { this.quote.set(null); this.policy.set(null); this.searchView.set(false); this.problem.set(null); this.confirmation.set(''); history.replaceState(null, '', location.pathname); }
   fieldErrors(field: string) { return this.problem()?.errors[field] ?? []; }
   private location(key: string, id: string) { history.replaceState(null, '', `?${key}=${encodeURIComponent(id)}`); }
   private run<T>(request: Observable<T>, accept: (value: T) => void) {
