@@ -1,6 +1,6 @@
 # Increment tasks and evidence
 
-Unchecked means pending. Checked tasks describe completed specification work only; no application tests have passed. Record exact check results when performed and update this file in each increment.
+Unchecked means pending. Checked tasks record completed work; actual test evidence and its scope appear in `ai-log.md`. Update this file in each increment.
 
 ## Increment 0: specification baseline
 
@@ -12,24 +12,36 @@ Unchecked means pending. Checked tasks describe completed specification work onl
 - [x] Draft the machine-readable OpenAPI contract and explanatory API document.
 - [x] Run targeted specification structure/reference/example, numeric/date, time-zone, link/whitespace, and scoped-diff checks; record results and their limits in `ai-log.md` (not full OpenAPI validation or application tests).
 - [x] Present specification-only diff and obtain approval, including persistence recommendation (2026-12-07).
-- [ ] Create the approved descriptive specification-only commit before implementation.
+- [x] Create the approved descriptive specification-only commit before implementation (`b5a7131`).
 
 ## Increment 1: first real end-to-end slice
 
-- [ ] Pin compatible runtimes/dependencies; scaffold only in assessment-authorized directories after the specification commit.
-- [ ] Implement `/api/context`, `/api/health`, quote create/get/review/issue, and policy detail (R01, R02, R07; initial R05).
-- [ ] Add selected-provider migrations, unique quote ID, history guards, transactions, and isolated file-backed persistence tests (NFR1).
-- [ ] Add uniform error handling for binding, validation, not-found, and domain failures (NFR2).
-- [ ] Add full OpenAPI validation, runtime OpenAPI, generated Angular types/HttpClient integration, and contract conformance/freshness commands.
-- [ ] Build quote/review/issue/detail UI with meaningful states/errors and local timestamp display; preserve date-only values.
-- [ ] Establish startup and one-shot test commands, preferring Compose when verified.
-- [ ] Verify all four rates, minimum/loading/insured-value boundaries, start-date boundaries, expiry instant, and valid issuance after start date.
-- [ ] Verify pending/rejected review blocks issuance, approval permits it, and rule snapshots do not change with configuration.
-- [ ] Verify duplicate/concurrent issuance produces one policy, initial version, and movement; failures roll back.
-- [ ] Verify restart survival and rejected historical update/delete.
-- [ ] Verify actual success/error schemas, generated-type freshness, meaningful UI errors, date-only stability, and Bogota/Madrid timestamp display including daylight-saving behavior.
-- [ ] Complete real-browser ordinary/reviewed flows and bounded desktop/narrow-viewport inspection.
-- [ ] Present diff, check results, limitations, and pending work; wait for descriptive commit approval.
+- [x] Pin compatible runtimes/dependencies; scaffold only in assessment-authorized directories after the specification commit.
+- [x] Implement `/api/context`, `/api/health`, quote create/get/review/issue, and policy detail (R01, R02, R07; initial R05).
+- [x] Add selected-provider migrations, unique quote ID, history guards, transactions, and isolated file-backed persistence tests (NFR1).
+- [x] Add uniform error handling for binding, validation, not-found, and domain failures (NFR2).
+- [x] Add full OpenAPI validation, runtime OpenAPI, generated Angular types/HttpClient integration, and contract conformance/freshness commands.
+- [x] Build quote/review/issue/detail UI with meaningful states/errors and local timestamp display; preserve date-only values.
+- [x] Establish startup and one-shot test commands, preferring Compose when verified.
+- [x] Verify all four rates, minimum/loading/insured-value boundaries, start-date boundaries, expiry instant, and valid issuance after start date.
+- [x] Verify pending/rejected review blocks issuance, approval permits it, and rule snapshots do not change with configuration.
+- [x] Verify duplicate/concurrent issuance produces one policy, initial version, and movement; failures roll back.
+- [x] Verify restart survival and rejected historical update/delete.
+- [x] Verify actual success/error schemas, generated-type freshness, meaningful UI errors, date-only stability, and Bogota/Madrid timestamp display including daylight-saving behavior.
+- [x] Complete real-browser ordinary/reviewed flows and bounded desktop/narrow-viewport inspection.
+- [x] Present diff, checks and live browser demonstration; obtain approval for the first increment and architecture correction (2026-12-07).
+
+## Architecture correction: first-increment review
+
+Before adding endorsement behavior, finish the architecture correction requested during first-increment review:
+
+- [x] Separate Domain/Application/Infrastructure/API projects with enforced inward dependencies and module folders.
+- [x] Move business invariants into aggregates and rating/value objects; use provider-free application ports/use cases.
+- [x] Replace the all-purpose Store/API contract file with module repositories, persistence records, controllers, and DTOs.
+- [x] Preserve existing JSON/SQLite data, numbering, transaction/concurrency guarantees, HTTP payloads, and OpenAPI operation IDs.
+- [x] Complete and record final architecture/domain/regression/contract/browser, solution/Docker/lockfile/doc, and existing-volume compatibility checks (33 backend tests, 6 browser cases, contract checks, and saved-record comparison passed).
+- [x] Record the user's architecture correction and clarification that SQLite is the sole provider.
+- [x] Present the revised increment and live walkthrough; obtain user approval (2026-12-07).
 
 ## Increment 2: endorsement
 

@@ -1,11 +1,11 @@
 # Implementation and delivery plan
 
-Status: specification baseline and SQLite approved by the user on 2026-12-07. No implementation checks have run.
+Status: baseline and SQLite approved on 2026-12-07; specification-only commit `b5a7131` preceded implementation. First-slice verification is recorded in `ai-log.md`; its implementation commit awaits review.
 
 ## Architecture
 
 - Angular operational SPA: quote form/result, review decision, issue confirmation, policy detail/history, endorsement/cancellation forms, and policy search. Use labelled controls, readable monetary/date values, clear pending/scheduled states, and actionable inline errors. Avoid decorative work that competes with required flows.
-- .NET 10 Web API: transport endpoints, a small domain/application layer for rating and state transitions, and a relational persistence layer. Use an injected clock; API-derived business dates and financial values are authoritative.
+- .NET 10 backend: separate Domain, Application, Infrastructure, and API projects, organized by business module, as requested during review and detailed in ADR 002. Thin controllers map module-owned transport DTOs to focused use cases. Domain aggregates own rating/state invariants; Application uses transaction/repository ports; Infrastructure owns SQLite and independent persistence records. Use an injected clock; backend-derived dates and financial values are authoritative.
 - Persistence: SQLite is approved in ADR 001. Use explicit schema migrations, transactions, unique policy quote ID, integer-cent storage, concurrency version checks, foreign keys, and append-only history triggers. PostgreSQL is evaluated in the ADR, including future scaling considerations; do not implement both engines.
 - Records: Quote (immutable rating/review-rule snapshot plus review/issuance state), ReviewDecision, Policy (identity/concurrency projection), PolicyVersion (immutable ordered state), PremiumMovement (immutable signed amount and trace). Keep recording time separate from effective date. No delete/edit-history endpoints.
 - Each policy mutation validates current state/concurrency and writes its projection, version, and movement atomically. Issue validates quote expiry/review inside that transaction. Treat the database uniqueness constraint as the final duplicate-issuance protection.
@@ -27,7 +27,7 @@ At each affected increment:
 5. Exercise implemented success/error responses against the committed schemas. Type generation alone does not prove server conformance.
 6. Run the regeneration freshness check and relevant tests. List unimplemented operations explicitly; they cannot be treated as conforming by omission. Require full operation coverage if all requirements are claimed complete.
 
-Add reproducible repository scripts for these checks in the first implementation increment; none exist or have been verified yet. Prefer a focused structural comparison and real response tests over constructing a general-purpose compatibility framework. OpenAPI maintenance and first-slice conformance are part of the first slice, not optional polish.
+The first increment adds `prueba/tests/contract.mjs` and the frontend's `contract:generate`/`contract:check` scripts. They validate OpenAPI and generated-type freshness, compare operation/parameter/required-field/type/format/enum shapes, and validate selected real success/error payloads against all applicable contract constraints. This combines focused structural comparison with response tests; it is not a general compatibility prover or exhaustive verification of every possible payload. OpenAPI maintenance and first-slice conformance are part of the first slice, not optional polish.
 
 ## UTC storage and user time zones
 
@@ -37,11 +37,11 @@ Coverage/effective dates are `YYYY-MM-DD` calendar dates. Parse/format them with
 
 ## Setup and tests
 
-Preferred application setup is two Compose services: `web` (Angular production build, static server, `/api` and `/openapi` reverse proxy) and `api` (.NET runtime, database directory in a named volume). Proposed browser URL is `http://localhost:8080`; it is not yet verified. Keep the database private to the API. No native application runtimes should be required beyond Docker/Compose when this path is verified.
+The verified setup uses two Compose services: `web` (Angular production build, static server, `/api` and `/openapi` reverse proxy) and `api` (.NET runtime, database directory in a named volume). Browser URL `http://localhost:8080`, container tests, and API restart persistence were verified. The database is private to the API. Docker/Compose supplies the application runtimes; optional browser automation additionally uses local Node/npm and Chrome.
 
 Use multi-stage images with pinned compatible versions. During the first slice, add one-shot Compose test services for .NET unit/integration tests and Angular tests plus contract regeneration/freshness. Tests must use temporary data, not the demo volume. Document actual commands after executing them. Do not silently delete persistent volumes as part of normal startup or tests.
 
-At initial inspection Docker Compose was installed but the Docker Linux engine was unavailable. If the engine remains unavailable or Compose work exceeds its useful time budget, provide a verified native .NET SDK/Node workflow instead and label Compose unverified. Do not claim container readiness based on configuration review alone. The SQLite recommendation supports this native fallback without adding a database server.
+At initial inspection the Docker Linux engine was unavailable; a later sandboxed check was denied access. An approved tool invocation subsequently reached Docker, and the real Compose builds/startup/test services passed. Native .NET/Angular startup and the actual development proxy were also smoke-tested. The final clean-checkout acceptance remains reserved for delivery after implementation increments are approved and committed; container builds from scoped source are not presented as that final Git checkout test.
 
 Backend checks cover rating/date boundaries, review/expiry transitions, transactions, concurrency, append-only guards, and the selected real database provider. Frontend checks cover typed request/response handling, validation errors, date/time formatting, and state transitions. Browser acceptance uses the running real API; test HTTP mocks do not count as end-to-end evidence.
 

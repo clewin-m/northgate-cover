@@ -3,7 +3,7 @@
   "info": {
     "title": "Northgate Cover API",
     "version": "1.0.0",
-    "description": "Approved contract-first specification baseline. Operations are planned, not implemented. English messages; synthetic single agent; EUR money strings; UTC audit instants; date-only coverage values. See api.md and spec.md for business rules and delivery restrictions."
+    "description": "Contract-first baseline. Seven first-slice operations are implemented; search, endorsement and cancellation remain planned. English messages; synthetic single agent; EUR money strings; UTC audit instants; date-only coverage values. See api.md and spec.md for business rules and delivery restrictions."
   },
   "servers": [{"url": "/", "description": "Same-origin application host"}],
   "security": [],
@@ -12,7 +12,7 @@
     "/api/health": {
       "get": {
         "operationId": "getHealth", "tags": ["Application"], "summary": "Check application and persistence readiness",
-        "x-delivery-status": "planned",
+        "x-delivery-status": "implemented",
         "responses": {
           "200": {"description": "Ready", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Health"}, "example": {"status": "healthy"}}}},
           "500": {"$ref": "#/components/responses/InternalError"},
@@ -24,7 +24,7 @@
     "/api/context": {
       "get": {
         "operationId": "getApplicationContext", "tags": ["Application"], "summary": "Get authoritative date constraints and current review rule",
-        "x-delivery-status": "planned",
+        "x-delivery-status": "implemented",
         "responses": {
           "200": {"description": "Current application context", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApplicationContext"}, "example": {"serverTime": "2026-12-07T15:00:00Z", "businessDate": "2026-12-07", "businessTimeZone": "UTC", "minimumStartDate": "2026-12-07", "maximumStartDate": "2027-02-05", "currency": "EUR", "reviewRule": {"ruleId": "high-value-v1", "threshold": "500000.00", "comparison": "greaterThan"}}}}},
           "500": {"$ref": "#/components/responses/InternalError"},
@@ -37,7 +37,7 @@
       "post": {
         "operationId": "createQuote", "tags": ["Quotes"], "summary": "Create and rate a persistent quote",
         "description": "Start date is the UTC business date through 60 days ahead, inclusive. Snapshot pricing and review rules. Valid for exactly 30 days from creation, excluding the expiry instant.",
-        "x-delivery-status": "planned", "x-requirements": ["R01", "R07", "NFR2"],
+        "x-delivery-status": "implemented", "x-requirements": ["R01", "R07", "NFR2"],
         "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreateQuoteRequest"}, "example": {"businessName": "Synthetic River Office", "businessType": "office", "insuredValue": "500000.01", "startDate": "2026-12-07"}}}},
         "responses": {
           "201": {"description": "Quote created", "headers": {"Location": {"description": "Relative quote retrieval URL", "schema": {"type": "string"}}}, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Quote"}, "examples": {"pendingReview": {"$ref": "#/components/examples/PendingQuote"}}}}},
@@ -52,7 +52,7 @@
       "parameters": [{"$ref": "#/components/parameters/QuoteId"}],
       "get": {
         "operationId": "getQuote", "tags": ["Quotes"], "summary": "Retrieve a quote and its review and issuance state",
-        "x-delivery-status": "planned", "x-requirements": ["R01", "R07"],
+        "x-delivery-status": "implemented", "x-requirements": ["R01", "R07"],
         "responses": {
           "200": {"description": "Quote found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Quote"}, "examples": {"pendingReview": {"$ref": "#/components/examples/PendingQuote"}}}}},
           "400": {"$ref": "#/components/responses/ValidationError"},
@@ -68,7 +68,7 @@
       "post": {
         "operationId": "reviewQuote", "tags": ["Quotes"], "summary": "Approve or reject a quote awaiting human review",
         "description": "Only a pending unexpired quote may be reviewed. The server records agent-demo, the UTC instant, decision, and reason. A review decision never extends quote validity.",
-        "x-delivery-status": "planned", "x-requirements": ["R07", "NFR2"],
+        "x-delivery-status": "implemented", "x-requirements": ["R07", "NFR2"],
         "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReviewQuoteRequest"}, "example": {"decision": "approved", "reason": "Synthetic exposure reviewed."}}}},
         "responses": {
           "200": {"description": "Review decision recorded", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Quote"}}}},
@@ -86,7 +86,7 @@
       "post": {
         "operationId": "issuePolicy", "tags": ["Quotes"], "summary": "Issue exactly one policy from an eligible quote",
         "description": "No body. Preserve quote premium and term. Create the policy, initial immutable version, and issue movement atomically. A duplicate returns 409 QUOTE_ALREADY_ISSUED with existingPolicyId when known. Quote expiry and review are enforced server-side within the transaction.",
-        "x-delivery-status": "planned", "x-requirements": ["R02", "R07", "NFR1", "NFR2"],
+        "x-delivery-status": "implemented", "x-requirements": ["R02", "R07", "NFR1", "NFR2"],
         "responses": {
           "201": {"description": "Policy issued", "headers": {"Location": {"description": "Relative policy retrieval URL", "schema": {"type": "string"}}}, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PolicyDetail"}, "examples": {"issuedPolicy": {"$ref": "#/components/examples/IssuedPolicy"}}}}},
           "400": {"$ref": "#/components/responses/ValidationError"},
@@ -122,7 +122,7 @@
       "parameters": [{"$ref": "#/components/parameters/PolicyId"}],
       "get": {
         "operationId": "getPolicy", "tags": ["Policies"], "summary": "Get current policy projection, versions, and premium movements",
-        "x-delivery-status": "planned", "x-requirements": ["R05", "NFR1"],
+        "x-delivery-status": "implemented", "x-requirements": ["R05", "NFR1"],
         "responses": {
           "200": {"description": "Policy found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PolicyDetail"}, "examples": {"issuedPolicy": {"$ref": "#/components/examples/IssuedPolicy"}}}}},
           "400": {"$ref": "#/components/responses/ValidationError"},

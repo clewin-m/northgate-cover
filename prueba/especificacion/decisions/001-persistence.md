@@ -1,6 +1,6 @@
 # ADR 001: persistence for the exercise
 
-Status: SQLite approved by the user on 2026-12-07 for this exercise; not yet implemented or benchmarked.
+Status: SQLite approved by the user on 2026-12-07 and implemented for the first slice. No throughput benchmark has been performed.
 
 ## Context and criteria
 
@@ -26,13 +26,15 @@ This recommendation is contingent on passing real file-backed persistence, concu
 
 Use explicit migrations and database-level history guards. Keep all rating/proration arithmetic in .NET decimal and stored monetary values in integer cents. Keep the public API provider-independent. Do not introduce a generic repository abstraction solely to suggest effortless switching: changing to PostgreSQL would require provider/migration/configuration changes and re-running integration tests against PostgreSQL.
 
+Following the user's architecture review, ADR 002 introduces module-specific repository/read ports and an atomic unit of work. Business/application code depends on those interfaces; Infrastructure contains the sole SQLite implementation and independent storage records. The user explicitly clarified that decoupling does not authorize a PostgreSQL implementation. Migration 002 separates transactional policy-number allocation and seeds it from the existing sequence; migration 001 and historical rows are preserved.
+
 ## Future scaling discussion
 
 For an interview discussion about a more complex deployment: first measure contention and workload needs; then add PostgreSQL-specific migrations, history guards, configuration, and readiness checks; migrate and reconcile existing records and monetary totals; run concurrency/rollback/contract tests against real PostgreSQL; finally verify multiple API instances and operational backup/restore behavior. Keep the public API unchanged where its semantics remain valid. This is a future option, not an implemented migration or a claim that replacing the connection string makes the solution scalable.
 
 ## Required decision evidence
 
-The user approved the specification-only commit and SQLite over PostgreSQL on 2026-12-07. No database has yet been installed, started, or benchmarked. Record actual implementation verification outcomes when available. Document the selected engine and alternative in the final README.
+The user approved the specification-only commit and SQLite over PostgreSQL on 2026-12-07. The first slice uses file-backed SQLite, embedded versioned SQL migrations, foreign keys, unique quote issuance, short transactions, integer-cent financial columns, and immutable history triggers. Actual verification outcomes are recorded in `../ai-log.md`; no throughput benchmark is claimed. Document the selected engine and alternative in the final README.
 
 ## Sources consulted
 

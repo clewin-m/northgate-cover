@@ -1,0 +1,44 @@
+name: northgate-cover
+services:
+  api:
+    build:
+      context: ./prueba
+      dockerfile: src/backend/Dockerfile
+      target: runtime
+    volumes:
+      - policy-data:/data
+    healthcheck:
+      test: ["CMD", "dotnet", "Northgate.Api.dll", "--health-check"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 10s
+  web:
+    build:
+      context: ./prueba
+      dockerfile: src/frontend/Dockerfile
+      target: runtime
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+  backend-tests:
+    profiles: [test]
+    build:
+      context: ./prueba
+      dockerfile: src/backend/Dockerfile
+      target: test
+  frontend-tests:
+    profiles: [test]
+    build:
+      context: ./prueba
+      dockerfile: src/frontend/Dockerfile
+      target: test
+    environment:
+      API_URL: http://api:8080
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  policy-data:

@@ -1,0 +1,18 @@
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import type { components } from './api-schema';
+export type Quote = components['schemas']['Quote'];
+export type Policy = components['schemas']['PolicyDetail'];
+export type Context = components['schemas']['ApplicationContext'];
+export type Problem = components['schemas']['Problem'];
+export type QuoteInput = components['schemas']['CreateQuoteRequest'];
+@Injectable({ providedIn: 'root' })
+export class Api {
+  private readonly http = inject(HttpClient);
+  context() { return this.http.get<Context>('/api/context'); }
+  create(input: QuoteInput) { return this.http.post<Quote>('/api/quotes', input); }
+  quote(id: string) { return this.http.get<Quote>(`/api/quotes/${encodeURIComponent(id)}`); }
+  review(id: string, input: components['schemas']['ReviewQuoteRequest']) { return this.http.post<Quote>(`/api/quotes/${encodeURIComponent(id)}/review`, input); }
+  issue(id: string) { return this.http.post<Policy>(`/api/quotes/${encodeURIComponent(id)}/issue`, null); }
+  policy(id: string) { return this.http.get<Policy>(`/api/policies/${encodeURIComponent(id)}`); }
+}

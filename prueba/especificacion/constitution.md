@@ -27,7 +27,9 @@ Follow constitution -> specification -> implementation plan -> tasks. Commit the
 
 ## 6. Financial and temporal integrity
 
-The API owns rating, state transitions, validation, and financial calculations. Use decimal arithmetic and explicit rounding. Commit each policy change and its version/movement records atomically. Historical versions and movements are append-only. Store audit instants in UTC and display them in the user's detected time zone. Keep coverage and effective dates as date-only values; never shift them through time-zone conversion.
+The backend is authoritative for rating, state transitions, validation, and financial calculations. Domain code owns the business rules; HTTP validation complements those invariants. Use decimal arithmetic and explicit rounding. Commit each policy change and its version/movement records atomically. Historical versions and movements are append-only. Store audit instants in UTC and display them in the user's detected time zone. Keep coverage and effective dates as date-only values; never shift them through time-zone conversion.
+
+The backend must enforce Domain, Application, Infrastructure, and API boundaries in separate projects, organized by business module. Domain owns business invariants; Application coordinates use cases through persistence ports; Infrastructure owns database details; API owns HTTP contracts/controllers. Do not persist API DTOs or move business decisions into repositories. Keep one deployable application and avoid abstractions without a concrete responsibility. See ADR 002.
 
 ## 7. Delivery discipline
 

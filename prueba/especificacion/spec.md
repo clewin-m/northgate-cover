@@ -1,6 +1,6 @@
 # Small business policies specification
 
-Status: specification baseline approved by the user on 2026-12-07, including SQLite. This describes intended behavior; no application behavior has been implemented or verified.
+Status: baseline approved on 2026-12-07, including SQLite, and committed as `b5a7131` before implementation. The first quote/review/issuance slice is implemented; actual verification and pending criteria are tracked in `tasks.md` and `ai-log.md`.
 
 ## Scope and authority
 
@@ -31,7 +31,7 @@ All rules below that are not explicitly in the assessment are design decisions, 
 
 ## Measurable acceptance criteria
 
-Every criterion below is planned, not passed. Restriction D07 must appear in the README if delivered. Record actual completion/evidence per increment in `tasks.md` and `ai-log.md`.
+These are acceptance definitions, not blanket completion claims. Restriction D07 must appear in the README if delivered. Record actual completion/evidence per increment in `tasks.md` and `ai-log.md`.
 
 | Requirement | Acceptance criteria |
 |---|---|
@@ -50,6 +50,8 @@ Every criterion below is planned, not passed. Restriction D07 must appear in the
 - Angular uses the real API in a browser for both ordinary and reviewed quote-to-policy flows; no runtime mock data substitutes for persistence.
 - A clean checkout starts both applications using verified documentation. Restart keeps persisted data. Test databases are isolated from demo data.
 - Generated Angular types are reproducible and API/OpenAPI drift checks cover implemented operations. Unimplemented OpenAPI operations remain explicitly listed as pending.
+- Backend Domain/Application projects have no HTTP or database-provider dependencies; controllers call module use cases, which use repository/transaction ports. Infrastructure implements SQLite only, with storage records independent of API DTOs (ADR 002).
+- Architecture refactoring preserves pre-existing SQLite quote/policy snapshots and immutable history, and forward migrations preserve the issued policy-number sequence.
 - Timestamp display is tested in `America/Bogota` and `Europe/Madrid`, including daylight-saving changes; date-only rendering does not shift in either zone. UTC quote-expiry enforcement is invariant across viewers.
 - Controls have visible labels, keyboard focus, clear loading/disabled/error states, and a usable narrow viewport. Pending review and scheduled changes are explained in text, not color alone.
 - README completion and AI correction claims cite actual evidence; no unverified setup or requirement is reported as passed.

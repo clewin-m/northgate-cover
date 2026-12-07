@@ -1,6 +1,6 @@
 # Angular-API contract
 
-Status: transport baseline approved by the user on 2026-12-07. `openapi.json` is the machine-readable authority for shapes; `../spec.md` defines business semantics. No endpoint is implemented yet. Both files must change together when semantics or schemas change.
+Status: baseline approved on 2026-12-07 and committed before implementation. `openapi.json` is the machine-readable authority for shapes; `../spec.md` defines business semantics. The seven first-slice operations are implemented; search, endorsement, and cancellation remain planned. Both files must change together when semantics or schemas change.
 
 ## Conventions
 

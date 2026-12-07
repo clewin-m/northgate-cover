@@ -1,0 +1,10 @@
+**/node_modules
+**/bin
+**/obj
+**/dist
+**/.angular
+**/data
+**/test-results
+**/playwright-report
+**/.vscode
+**/*.db*

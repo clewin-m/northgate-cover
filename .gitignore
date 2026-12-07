@@ -1,0 +1,17 @@
+.cache/
+**/node_modules/
+**/bin/
+**/obj/
+**/dist/
+**/.angular/
+**/coverage/
+**/TestResults/
+**/playwright-report/
+**/test-results/
+**/data/
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+!.env.example
