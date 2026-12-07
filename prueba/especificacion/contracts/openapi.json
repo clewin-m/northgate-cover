@@ -1,0 +1,330 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Northgate Cover API",
+    "version": "1.0.0",
+    "description": "Approved contract-first specification baseline. Operations are planned, not implemented. English messages; synthetic single agent; EUR money strings; UTC audit instants; date-only coverage values. See api.md and spec.md for business rules and delivery restrictions."
+  },
+  "servers": [{"url": "/", "description": "Same-origin application host"}],
+  "security": [],
+  "tags": [{"name": "Application"}, {"name": "Quotes"}, {"name": "Policies"}],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth", "tags": ["Application"], "summary": "Check application and persistence readiness",
+        "x-delivery-status": "planned",
+        "responses": {
+          "200": {"description": "Ready", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Health"}, "example": {"status": "healthy"}}}},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/ServiceUnavailable"},
+          "default": {"$ref": "#/components/responses/OtherError"}
+        }
+      }
+    },
+    "/api/context": {
+      "get": {
+        "operationId": "getApplicationContext", "tags": ["Application"], "summary": "Get authoritative date constraints and current review rule",
+        "x-delivery-status": "planned",
+        "responses": {
+          "200": {"description": "Current application context", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApplicationContext"}, "example": {"serverTime": "2026-12-07T15:00:00Z", "businessDate": "2026-12-07", "businessTimeZone": "UTC", "minimumStartDate": "2026-12-07", "maximumStartDate": "2027-02-05", "currency": "EUR", "reviewRule": {"ruleId": "high-value-v1", "threshold": "500000.00", "comparison": "greaterThan"}}}}},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/ServiceUnavailable"},
+          "default": {"$ref": "#/components/responses/OtherError"}
+        }
+      }
+    },
+    "/api/quotes": {
+      "post": {
+        "operationId": "createQuote", "tags": ["Quotes"], "summary": "Create and rate a persistent quote",
+        "description": "Start date is the UTC business date through 60 days ahead, inclusive. Snapshot pricing and review rules. Valid for exactly 30 days from creation, excluding the expiry instant.",
+        "x-delivery-status": "planned", "x-requirements": ["R01", "R07", "NFR2"],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreateQuoteRequest"}, "example": {"businessName": "Synthetic River Office", "businessType": "office", "insuredValue": "500000.01", "startDate": "2026-12-07"}}}},
+        "responses": {
+          "201": {"description": "Quote created", "headers": {"Location": {"description": "Relative quote retrieval URL", "schema": {"type": "string"}}}, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Quote"}, "examples": {"pendingReview": {"$ref": "#/components/examples/PendingQuote"}}}}},
+          "400": {"$ref": "#/components/responses/ValidationError"},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/ServiceUnavailable"},
+          "default": {"$ref": "#/components/responses/OtherError"}
+        }
+      }
+    },
+    "/api/quotes/{quoteId}": {
+      "parameters": [{"$ref": "#/components/parameters/QuoteId"}],
+      "get": {
+        "operationId": "getQuote", "tags": ["Quotes"], "summary": "Retrieve a quote and its review and issuance state",
+        "x-delivery-status": "planned", "x-requirements": ["R01", "R07"],
+        "responses": {
+          "200": {"description": "Quote found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Quote"}, "examples": {"pendingReview": {"$ref": "#/components/examples/PendingQuote"}}}}},
+          "400": {"$ref": "#/components/responses/ValidationError"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/ServiceUnavailable"},
+          "default": {"$ref": "#/components/responses/OtherError"}
+        }
+      }
+    },
+    "/api/quotes/{quoteId}/review": {
+      "parameters": [{"$ref": "#/components/parameters/QuoteId"}],
+      "post": {
+        "operationId": "reviewQuote", "tags": ["Quotes"], "summary": "Approve or reject a quote awaiting human review",
+        "description": "Only a pending unexpired quote may be reviewed. The server records agent-demo, the UTC instant, decision, and reason. A review decision never extends quote validity.",
+        "x-delivery-status": "planned", "x-requirements": ["R07", "NFR2"],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReviewQuoteRequest"}, "example": {"decision": "approved", "reason": "Synthetic exposure reviewed."}}}},
+        "responses": {
+          "200": {"description": "Review decision recorded", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Quote"}}}},
+          "400": {"$ref": "#/components/responses/ValidationError"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/ServiceUnavailable"},
+          "default": {"$ref": "#/components/responses/OtherError"}
+        }
+      }
+    },
+    "/api/quotes/{quoteId}/issue": {
+      "parameters": [{"$ref": "#/components/parameters/QuoteId"}],
+      "post": {
+        "operationId": "issuePolicy", "tags": ["Quotes"], "summary": "Issue exactly one policy from an eligible quote",
+        "description": "No body. Preserve quote premium and term. Create the policy, initial immutable version, and issue movement atomically. A duplicate returns 409 QUOTE_ALREADY_ISSUED with existingPolicyId when known. Quote expiry and review are enforced server-side within the transaction.",
+        "x-delivery-status": "planned", "x-requirements": ["R02", "R07", "NFR1", "NFR2"],
+        "responses": {
+          "201": {"description": "Policy issued", "headers": {"Location": {"description": "Relative policy retrieval URL", "schema": {"type": "string"}}}, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PolicyDetail"}, "examples": {"issuedPolicy": {"$ref": "#/components/examples/IssuedPolicy"}}}}},
+          "400": {"$ref": "#/components/responses/ValidationError"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"description": "Quote expiry, review, rejection, or duplicate-issuance conflict", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}, "examples": {"reviewRequired": {"$ref": "#/components/examples/ReviewRequiredProblem"}, "alreadyIssued": {"$ref": "#/components/examples/DuplicateIssueProblem"}}}}},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/ServiceUnavailable"},
+          "default": {"$ref": "#/components/responses/OtherError"}
+        }
+      }
+    },
+    "/api/policies": {
+      "get": {
+        "operationId": "searchPolicies", "tags": ["Policies"], "summary": "Search policies and filter by date-derived status",
+        "description": "Case-insensitive substring match against policy number OR business name. Order by policy number ascending, then ID. Empty/out-of-range pages retain totalCount. Status uses the UTC business date.",
+        "x-delivery-status": "planned", "x-requirements": ["R06", "NFR2"],
+        "parameters": [
+          {"name": "search", "in": "query", "schema": {"type": "string", "maxLength": 200}, "description": "Trimmed substring; empty means no search filter"},
+          {"name": "status", "in": "query", "schema": {"$ref": "#/components/schemas/PolicyStatus"}},
+          {"name": "page", "in": "query", "schema": {"type": "integer", "minimum": 1, "default": 1}},
+          {"name": "pageSize", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}}
+        ],
+        "responses": {
+          "200": {"description": "Paginated policies", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PolicyPage"}, "example": {"items": [], "totalCount": 0, "page": 1, "pageSize": 20}}}},
+          "400": {"$ref": "#/components/responses/ValidationError"},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/ServiceUnavailable"},
+          "default": {"$ref": "#/components/responses/OtherError"}
+        }
+      }
+    },
+    "/api/policies/{policyId}": {
+      "parameters": [{"$ref": "#/components/parameters/PolicyId"}],
+      "get": {
+        "operationId": "getPolicy", "tags": ["Policies"], "summary": "Get current policy projection, versions, and premium movements",
+        "x-delivery-status": "planned", "x-requirements": ["R05", "NFR1"],
+        "responses": {
+          "200": {"description": "Policy found", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PolicyDetail"}, "examples": {"issuedPolicy": {"$ref": "#/components/examples/IssuedPolicy"}}}}},
+          "400": {"$ref": "#/components/responses/ValidationError"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/ServiceUnavailable"},
+          "default": {"$ref": "#/components/responses/OtherError"}
+        }
+      }
+    },
+    "/api/policies/{policyId}/endorsements": {
+      "parameters": [{"$ref": "#/components/parameters/PolicyId"}],
+      "post": {
+        "operationId": "endorsePolicy", "tags": ["Policies"], "summary": "Change insured value with a prorated premium movement",
+        "description": "Effective date must be today or later and within the term. Delivery restriction: changes must be entered in nondecreasing effective-date order; a recorded cancellation closes further changes. Append version and signed movement atomically. Future versions do not replace current values early.",
+        "x-delivery-status": "planned", "x-requirements": ["R03", "NFR1", "NFR2"],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EndorsePolicyRequest"}, "example": {"insuredValue": "200000.00", "effectiveDate": "2027-07-01", "reason": "Synthetic contents increase.", "expectedVersion": 1}}}},
+        "responses": {
+          "200": {"description": "Version and premium movement recorded", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PolicyDetail"}}}},
+          "400": {"$ref": "#/components/responses/ValidationError"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/ServiceUnavailable"},
+          "default": {"$ref": "#/components/responses/OtherError"}
+        }
+      }
+    },
+    "/api/policies/{policyId}/cancellations": {
+      "parameters": [{"$ref": "#/components/parameters/PolicyId"}],
+      "post": {
+        "operationId": "cancelPolicy", "tags": ["Policies"], "summary": "Record effective cancellation and its prorated refund",
+        "description": "Use the annual premium effective at cancellation, not an outdated initial premium. Delivery restriction: chronological entry; accepting cancellation closes the change sequence. Status changes on the effective date, not early.",
+        "x-delivery-status": "planned", "x-requirements": ["R04", "NFR1", "NFR2"],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CancelPolicyRequest"}, "example": {"effectiveDate": "2027-07-01", "reason": "Synthetic business closure.", "expectedVersion": 2}}}},
+        "responses": {
+          "200": {"description": "Cancellation version and negative refund recorded", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PolicyDetail"}}}},
+          "400": {"$ref": "#/components/responses/ValidationError"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/ServiceUnavailable"},
+          "default": {"$ref": "#/components/responses/OtherError"}
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "QuoteId": {"name": "quoteId", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/Id"}},
+      "PolicyId": {"name": "policyId", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/Id"}}
+    },
+    "schemas": {
+      "Id": {"type": "string", "format": "uuid"},
+      "Date": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "Calendar date; never convert through a time zone"},
+      "UtcInstant": {"type": "string", "format": "date-time", "pattern": "Z$", "description": "UTC instant; display in the viewer's detected time zone"},
+      "Money": {"type": "string", "pattern": "^-?(?:0|[1-9][0-9]*)\\.[0-9]{2}$", "description": "Signed EUR amount, exactly two decimal places; normalize negative zero to 0.00"},
+      "NonNegativeMoney": {"type": "string", "pattern": "^(?:0|[1-9][0-9]*)\\.[0-9]{2}$"},
+      "InsuredValue": {"type": "string", "pattern": "^(?:(?:[1-9][0-9]{4,5}|1[0-9]{6})\\.[0-9]{2}|2000000\\.00)$", "description": "EUR 10000.00 through 2000000.00 inclusive, exactly two decimals"},
+      "BusinessType": {"type": "string", "enum": ["office", "retailShop", "restaurant", "workshop"]},
+      "PolicyStatus": {"type": "string", "enum": ["active", "cancelled", "expired"]},
+      "ChangeType": {"type": "string", "enum": ["issue", "endorsement", "cancellation"]},
+      "Reason": {"type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S", "description": "Wire length 1-500; trim for storage; whitespace-only is invalid"},
+      "BusinessName": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S", "description": "Wire length 1-200; trim for storage; synthetic examples only"},
+      "Health": {"type": "object", "additionalProperties": false, "required": ["status"], "properties": {"status": {"type": "string", "const": "healthy"}}},
+      "ReviewRule": {
+        "type": "object", "additionalProperties": false, "required": ["ruleId", "threshold", "comparison"],
+        "properties": {"ruleId": {"type": "string", "minLength": 1}, "threshold": {"$ref": "#/components/schemas/NonNegativeMoney"}, "comparison": {"type": "string", "const": "greaterThan"}}
+      },
+      "ApplicationContext": {
+        "type": "object", "additionalProperties": false,
+        "required": ["serverTime", "businessDate", "businessTimeZone", "minimumStartDate", "maximumStartDate", "currency", "reviewRule"],
+        "properties": {
+          "serverTime": {"$ref": "#/components/schemas/UtcInstant"}, "businessDate": {"$ref": "#/components/schemas/Date"},
+          "businessTimeZone": {"type": "string", "const": "UTC"}, "minimumStartDate": {"$ref": "#/components/schemas/Date"}, "maximumStartDate": {"$ref": "#/components/schemas/Date"},
+          "currency": {"type": "string", "const": "EUR"}, "reviewRule": {"$ref": "#/components/schemas/ReviewRule"}
+        }
+      },
+      "CreateQuoteRequest": {
+        "type": "object", "additionalProperties": false, "required": ["businessName", "businessType", "insuredValue", "startDate"],
+        "properties": {"businessName": {"$ref": "#/components/schemas/BusinessName"}, "businessType": {"$ref": "#/components/schemas/BusinessType"}, "insuredValue": {"$ref": "#/components/schemas/InsuredValue"}, "startDate": {"$ref": "#/components/schemas/Date"}}
+      },
+      "ReviewQuoteRequest": {
+        "type": "object", "additionalProperties": false, "required": ["decision", "reason"],
+        "properties": {"decision": {"type": "string", "enum": ["approved", "rejected"]}, "reason": {"$ref": "#/components/schemas/Reason"}}
+      },
+      "ReviewDecision": {
+        "type": "object", "additionalProperties": false, "required": ["decision", "reason", "actor", "recordedAt"],
+        "properties": {"decision": {"type": "string", "enum": ["approved", "rejected"]}, "reason": {"$ref": "#/components/schemas/Reason"}, "actor": {"type": "string", "const": "agent-demo"}, "recordedAt": {"$ref": "#/components/schemas/UtcInstant"}}
+      },
+      "QuoteReview": {
+        "type": "object", "additionalProperties": false, "required": ["ruleId", "threshold", "required", "explanation", "state"],
+        "properties": {
+          "ruleId": {"type": "string", "minLength": 1}, "threshold": {"$ref": "#/components/schemas/NonNegativeMoney"}, "required": {"type": "boolean"}, "explanation": {"type": "string", "minLength": 1},
+          "state": {"type": "string", "enum": ["notRequired", "pending", "approved", "rejected"]}, "decision": {"$ref": "#/components/schemas/ReviewDecision"}
+        }
+      },
+      "Quote": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "businessName", "businessType", "insuredValue", "startDate", "endDate", "endDateExclusive", "annualPremium", "currency", "createdAt", "expiresAt", "ratingRuleId", "status", "review"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Id"}, "businessName": {"$ref": "#/components/schemas/BusinessName"}, "businessType": {"$ref": "#/components/schemas/BusinessType"}, "insuredValue": {"$ref": "#/components/schemas/InsuredValue"},
+          "startDate": {"$ref": "#/components/schemas/Date"}, "endDate": {"$ref": "#/components/schemas/Date"}, "endDateExclusive": {"$ref": "#/components/schemas/Date"},
+          "annualPremium": {"$ref": "#/components/schemas/NonNegativeMoney"}, "currency": {"type": "string", "const": "EUR"}, "createdAt": {"$ref": "#/components/schemas/UtcInstant"}, "expiresAt": {"$ref": "#/components/schemas/UtcInstant"},
+          "ratingRuleId": {"type": "string", "minLength": 1}, "status": {"type": "string", "enum": ["ready", "pendingReview", "approved", "rejected", "issued", "expired"]},
+          "review": {"$ref": "#/components/schemas/QuoteReview"}, "policyId": {"$ref": "#/components/schemas/Id"}
+        }
+      },
+      "EndorsePolicyRequest": {
+        "type": "object", "additionalProperties": false, "required": ["insuredValue", "effectiveDate", "reason", "expectedVersion"],
+        "properties": {"insuredValue": {"$ref": "#/components/schemas/InsuredValue"}, "effectiveDate": {"$ref": "#/components/schemas/Date"}, "reason": {"$ref": "#/components/schemas/Reason"}, "expectedVersion": {"type": "integer", "minimum": 1}}
+      },
+      "CancelPolicyRequest": {
+        "type": "object", "additionalProperties": false, "required": ["effectiveDate", "reason", "expectedVersion"],
+        "properties": {"effectiveDate": {"$ref": "#/components/schemas/Date"}, "reason": {"$ref": "#/components/schemas/Reason"}, "expectedVersion": {"type": "integer", "minimum": 1}}
+      },
+      "PolicyVersion": {
+        "type": "object", "additionalProperties": false, "required": ["id", "sequence", "type", "effectiveDate", "insuredValue", "annualPremium", "recordedAt", "actor", "reason"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Id"}, "sequence": {"type": "integer", "minimum": 1}, "type": {"$ref": "#/components/schemas/ChangeType"}, "effectiveDate": {"$ref": "#/components/schemas/Date"},
+          "insuredValue": {"$ref": "#/components/schemas/InsuredValue"}, "annualPremium": {"$ref": "#/components/schemas/NonNegativeMoney"}, "recordedAt": {"$ref": "#/components/schemas/UtcInstant"}, "actor": {"type": "string", "const": "agent-demo"}, "reason": {"$ref": "#/components/schemas/Reason"}
+        }
+      },
+      "PremiumMovement": {
+        "type": "object", "additionalProperties": false, "required": ["id", "versionSequence", "type", "amount", "effectiveDate", "recordedAt", "actor", "reason"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Id"}, "versionSequence": {"type": "integer", "minimum": 1}, "type": {"$ref": "#/components/schemas/ChangeType"}, "amount": {"$ref": "#/components/schemas/Money"},
+          "effectiveDate": {"$ref": "#/components/schemas/Date"}, "recordedAt": {"$ref": "#/components/schemas/UtcInstant"}, "actor": {"type": "string", "const": "agent-demo"}, "reason": {"$ref": "#/components/schemas/Reason"}
+        }
+      },
+      "PolicySummary": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "policyNumber", "quoteId", "businessName", "businessType", "startDate", "endDate", "endDateExclusive", "currency", "status", "coverageHasStarted", "insuredValue", "annualPremiumInForce", "version", "issuedAt"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Id"}, "policyNumber": {"type": "string", "pattern": "^NC-[0-9]{8}$"}, "quoteId": {"$ref": "#/components/schemas/Id"}, "businessName": {"$ref": "#/components/schemas/BusinessName"}, "businessType": {"$ref": "#/components/schemas/BusinessType"},
+          "startDate": {"$ref": "#/components/schemas/Date"}, "endDate": {"$ref": "#/components/schemas/Date"}, "endDateExclusive": {"$ref": "#/components/schemas/Date"}, "currency": {"type": "string", "const": "EUR"},
+          "status": {"$ref": "#/components/schemas/PolicyStatus"}, "coverageHasStarted": {"type": "boolean"}, "insuredValue": {"$ref": "#/components/schemas/InsuredValue"}, "annualPremiumInForce": {"$ref": "#/components/schemas/NonNegativeMoney"},
+          "version": {"type": "integer", "minimum": 1}, "issuedAt": {"$ref": "#/components/schemas/UtcInstant"}, "scheduledCancellationDate": {"$ref": "#/components/schemas/Date"}
+        }
+      },
+      "PolicyDetail": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "policyNumber", "quoteId", "businessName", "businessType", "startDate", "endDate", "endDateExclusive", "currency", "status", "coverageHasStarted", "insuredValue", "annualPremiumInForce", "version", "issuedAt", "versions", "movements"],
+        "properties": {
+          "id": {"$ref": "#/components/schemas/Id"}, "policyNumber": {"type": "string", "pattern": "^NC-[0-9]{8}$"}, "quoteId": {"$ref": "#/components/schemas/Id"}, "businessName": {"$ref": "#/components/schemas/BusinessName"}, "businessType": {"$ref": "#/components/schemas/BusinessType"},
+          "startDate": {"$ref": "#/components/schemas/Date"}, "endDate": {"$ref": "#/components/schemas/Date"}, "endDateExclusive": {"$ref": "#/components/schemas/Date"}, "currency": {"type": "string", "const": "EUR"},
+          "status": {"$ref": "#/components/schemas/PolicyStatus"}, "coverageHasStarted": {"type": "boolean"}, "insuredValue": {"$ref": "#/components/schemas/InsuredValue"}, "annualPremiumInForce": {"$ref": "#/components/schemas/NonNegativeMoney"},
+          "version": {"type": "integer", "minimum": 1}, "issuedAt": {"$ref": "#/components/schemas/UtcInstant"}, "scheduledCancellationDate": {"$ref": "#/components/schemas/Date"},
+          "versions": {"type": "array", "minItems": 1, "items": {"$ref": "#/components/schemas/PolicyVersion"}, "description": "Immutable snapshots ordered by sequence"},
+          "movements": {"type": "array", "minItems": 1, "items": {"$ref": "#/components/schemas/PremiumMovement"}, "description": "Immutable movements ordered by versionSequence"}
+        }
+      },
+      "PolicyPage": {
+        "type": "object", "additionalProperties": false, "required": ["items", "totalCount", "page", "pageSize"],
+        "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/PolicySummary"}}, "totalCount": {"type": "integer", "minimum": 0}, "page": {"type": "integer", "minimum": 1}, "pageSize": {"type": "integer", "minimum": 1, "maximum": 100}}
+      },
+      "Problem": {
+        "type": "object", "additionalProperties": false, "required": ["type", "title", "status", "detail", "code", "traceId", "errors"],
+        "properties": {
+          "type": {"type": "string", "format": "uri"}, "title": {"type": "string", "minLength": 1}, "status": {"type": "integer", "minimum": 400, "maximum": 599}, "detail": {"type": "string", "minLength": 1},
+          "code": {"type": "string", "enum": ["VALIDATION_FAILED", "QUOTE_NOT_FOUND", "POLICY_NOT_FOUND", "RESOURCE_NOT_FOUND", "QUOTE_EXPIRED", "QUOTE_ALREADY_ISSUED", "QUOTE_REVIEW_REQUIRED", "QUOTE_REJECTED", "QUOTE_REVIEW_NOT_PENDING", "POLICY_NOT_ACTIVE", "POLICY_CHANGE_CLOSED", "CHANGE_ORDER_CONFLICT", "VERSION_CONFLICT", "SERVICE_UNAVAILABLE", "PERSISTENCE_BUSY", "INTERNAL_ERROR", "METHOD_NOT_ALLOWED", "UNSUPPORTED_MEDIA_TYPE"]},
+          "traceId": {"type": "string", "minLength": 1}, "errors": {"type": "object", "additionalProperties": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}}, "existingPolicyId": {"$ref": "#/components/schemas/Id"}
+        }
+      }
+    },
+    "responses": {
+      "ValidationError": {"description": "Malformed request, binding failure, unknown JSON member, or validation failure; code VALIDATION_FAILED", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}, "examples": {"invalidValue": {"$ref": "#/components/examples/ValidationProblem"}}}}},
+      "NotFound": {"description": "Quote or policy not found; code QUOTE_NOT_FOUND or POLICY_NOT_FOUND", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}},
+      "Conflict": {"description": "Business state or concurrency conflict; stable operation-specific code described in api.md", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}},
+      "InternalError": {"description": "Unexpected failure; generic safe INTERNAL_ERROR detail, never an exception or SQL message", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}},
+      "ServiceUnavailable": {"description": "Temporary service/persistence unavailability; code SERVICE_UNAVAILABLE or PERSISTENCE_BUSY", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}},
+      "OtherError": {"description": "Other HTTP failures, including unsupported media type or method; same Problem envelope", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}
+    },
+    "examples": {
+      "PendingQuote": {
+        "summary": "Synthetic high-value quote with a frozen creation clock",
+        "value": {
+          "id": "10000000-0000-4000-8000-000000000001", "businessName": "Synthetic River Office", "businessType": "office", "insuredValue": "500000.01",
+          "startDate": "2026-12-07", "endDate": "2027-12-06", "endDateExclusive": "2027-12-07", "annualPremium": "660.00", "currency": "EUR",
+          "createdAt": "2026-12-07T15:00:00Z", "expiresAt": "2027-01-06T15:00:00Z", "ratingRuleId": "standard-v1", "status": "pendingReview",
+          "review": {"ruleId": "high-value-v1", "threshold": "500000.00", "required": true, "explanation": "Insured value exceeds EUR 500,000.00; human review is required.", "state": "pending"}
+        }
+      },
+      "IssuedPolicy": {
+        "summary": "Synthetic policy issued after approving the high-value quote",
+        "value": {
+          "id": "20000000-0000-4000-8000-000000000001", "policyNumber": "NC-00000001", "quoteId": "10000000-0000-4000-8000-000000000001", "businessName": "Synthetic River Office", "businessType": "office",
+          "startDate": "2026-12-07", "endDate": "2027-12-06", "endDateExclusive": "2027-12-07", "currency": "EUR", "status": "active", "coverageHasStarted": true,
+          "insuredValue": "500000.01", "annualPremiumInForce": "660.00", "version": 1, "issuedAt": "2026-12-07T15:05:00Z",
+          "versions": [{"id": "30000000-0000-4000-8000-000000000001", "sequence": 1, "type": "issue", "effectiveDate": "2026-12-07", "insuredValue": "500000.01", "annualPremium": "660.00", "recordedAt": "2026-12-07T15:05:00Z", "actor": "agent-demo", "reason": "Policy issued from quote 10000000-0000-4000-8000-000000000001."}],
+          "movements": [{"id": "40000000-0000-4000-8000-000000000001", "versionSequence": 1, "type": "issue", "amount": "660.00", "effectiveDate": "2026-12-07", "recordedAt": "2026-12-07T15:05:00Z", "actor": "agent-demo", "reason": "Policy issued from quote 10000000-0000-4000-8000-000000000001."}]
+        }
+      },
+      "ReviewRequiredProblem": {
+        "value": {"type": "urn:northgate-cover:problem:quote-review-required", "title": "Quote review required", "status": 409, "detail": "Approve this quote before issuing a policy.", "code": "QUOTE_REVIEW_REQUIRED", "traceId": "synthetic-request-001", "errors": {}}
+      },
+      "DuplicateIssueProblem": {
+        "value": {"type": "urn:northgate-cover:problem:quote-already-issued", "title": "Quote already issued", "status": 409, "detail": "Open the policy already issued from this quote.", "code": "QUOTE_ALREADY_ISSUED", "traceId": "synthetic-request-002", "errors": {}, "existingPolicyId": "20000000-0000-4000-8000-000000000001"}
+      },
+      "ValidationProblem": {
+        "value": {"type": "urn:northgate-cover:problem:validation-failed", "title": "Request validation failed", "status": 400, "detail": "Correct the highlighted fields and try again.", "code": "VALIDATION_FAILED", "traceId": "synthetic-request-003", "errors": {"insuredValue": ["Enter an insured value between EUR 10,000.00 and EUR 2,000,000.00 with two decimals."]}}
+      }
+    }
+  }
+}

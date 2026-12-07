@@ -1,0 +1,61 @@
+# Increment tasks and evidence
+
+Unchecked means pending. Checked tasks describe completed specification work only; no application tests have passed. Record exact check results when performed and update this file in each increment.
+
+## Increment 0: specification baseline
+
+- [x] Read root README and the assessment; inspect scoped structure, working tree, and history without accessing `cuestionario/`.
+- [x] Check installed Spec Kit/Impeccable and runtime tooling; record actual findings in `ai-log.md`.
+- [x] Draft constitution, R01-R07/NFR1-NFR2 criteria, and explicit assumptions/limitations.
+- [x] Incorporate the user's OpenAPI, database-alternatives, and local-time-display corrections.
+- [x] Compare SQLite/PostgreSQL; record the user's explicit SQLite approval and future PostgreSQL scaling considerations.
+- [x] Draft the machine-readable OpenAPI contract and explanatory API document.
+- [x] Run targeted specification structure/reference/example, numeric/date, time-zone, link/whitespace, and scoped-diff checks; record results and their limits in `ai-log.md` (not full OpenAPI validation or application tests).
+- [x] Present specification-only diff and obtain approval, including persistence recommendation (2026-12-07).
+- [ ] Create the approved descriptive specification-only commit before implementation.
+
+## Increment 1: first real end-to-end slice
+
+- [ ] Pin compatible runtimes/dependencies; scaffold only in assessment-authorized directories after the specification commit.
+- [ ] Implement `/api/context`, `/api/health`, quote create/get/review/issue, and policy detail (R01, R02, R07; initial R05).
+- [ ] Add selected-provider migrations, unique quote ID, history guards, transactions, and isolated file-backed persistence tests (NFR1).
+- [ ] Add uniform error handling for binding, validation, not-found, and domain failures (NFR2).
+- [ ] Add full OpenAPI validation, runtime OpenAPI, generated Angular types/HttpClient integration, and contract conformance/freshness commands.
+- [ ] Build quote/review/issue/detail UI with meaningful states/errors and local timestamp display; preserve date-only values.
+- [ ] Establish startup and one-shot test commands, preferring Compose when verified.
+- [ ] Verify all four rates, minimum/loading/insured-value boundaries, start-date boundaries, expiry instant, and valid issuance after start date.
+- [ ] Verify pending/rejected review blocks issuance, approval permits it, and rule snapshots do not change with configuration.
+- [ ] Verify duplicate/concurrent issuance produces one policy, initial version, and movement; failures roll back.
+- [ ] Verify restart survival and rejected historical update/delete.
+- [ ] Verify actual success/error schemas, generated-type freshness, meaningful UI errors, date-only stability, and Bogota/Madrid timestamp display including daylight-saving behavior.
+- [ ] Complete real-browser ordinary/reviewed flows and bounded desktop/narrow-viewport inspection.
+- [ ] Present diff, check results, limitations, and pending work; wait for descriptive commit approval.
+
+## Increment 2: endorsement
+
+- [ ] Implement value/effective-date/reason validation, concurrency version, rating/proration, and atomic version/movement append (R03, NFR1/NFR2).
+- [ ] Add current/scheduled premium display; cover increase/decrease/zero movement, first/last day, leap term, stale version, and D07 conflicts.
+- [ ] Update OpenAPI, regenerate types, run relevant checks, and obtain commit approval.
+
+## Increment 3: cancellation
+
+- [ ] Implement effective-date refund, version/movement append, scheduled/effective status, and post-cancellation change prevention (R04).
+- [ ] Verify refund uses the premium effective at cancellation, sign/rounding, term boundaries, repeat cancellation, stale version, and D07 lock.
+- [ ] Update OpenAPI, regenerate types, run relevant checks, and obtain commit approval.
+
+## Increment 4: history and search
+
+- [ ] Complete versions/movements and premium-in-force display, including all time-zone/date-only behavior (R05).
+- [ ] Add policy number/name search, status filter, stable pagination, empty states, and invalid-query errors (R06).
+- [ ] Verify current/future/cancelled/expired projections with a frozen clock.
+- [ ] Update OpenAPI, regenerate types, run relevant checks, and obtain commit approval.
+
+## Increment 5: final reserved verification
+
+- [ ] Stop optional work when the final 30-minute reserve begins.
+- [ ] Reproduce the selected setup from a clean checkout of approved commits without untracked dependencies.
+- [ ] Run documented backend/frontend/integration/contract commands and real-browser smoke against the API.
+- [ ] Restart services and verify persistent records; do not erase the demo volume.
+- [ ] Complete root README sections for the technical exercise, including tools/models, actual user corrections, options discarded, exact verified commands/URL/prerequisites, and limits. Preserve original assessment wording and leave questionnaire work untouched.
+- [ ] Report requirement coverage honestly, including D07 and any deferred requirement; distinguish local verification from deployment.
+- [ ] Present final diff and results and obtain commit approval. Do not push or rewrite history.
