@@ -1,6 +1,6 @@
 # Angular-API contract
 
-Status: baseline approved on 2026-12-07 and committed before implementation. `openapi.json` is the machine-readable authority for shapes; `../spec.md` defines business semantics. Eight operations, including endorsement, are implemented; search and cancellation remain planned. Both files must change together when semantics or schemas change.
+Status: baseline approved on 2026-12-07 and committed before implementation. `openapi.json` is the machine-readable authority for shapes; `../spec.md` defines business semantics. Nine operations, including endorsement and cancellation, are implemented; search remains planned. Both files must change together when semantics or schemas change.
 
 ## Conventions
 
@@ -51,7 +51,11 @@ Issue takes no client premium or actor. It copies the quote, atomically creates 
 
 Endorsement is implemented through Domain rules, an Application use case/repository port, and the SQLite transaction adapter. Dates must be today or later within the cover period and on or after the latest accepted effective date (D07). The annual-premium difference is prorated over actual remaining days divided by actual term days (365 or 366), then rounded once to cents away from zero. Zero movements are retained. For a 2027 calendar-year Office policy changing from EUR 100,000.00 to EUR 200,000.00 on July 1, the annual premiums are EUR 150.00 and EUR 240.00; the movement is EUR 45.37. Before July 1 the current insured value/premium remain unchanged, while the new version is visible as scheduled.
 
-The policy projection, new version, and movement commit together. Reads obtain canonical versions/movements from the append-only tables in one database snapshot; mutable projection history copies are not authoritative. Cancellation behavior below remains the target contract, not an implemented cancellation endpoint.
+The policy projection, new version, and movement commit together. Reads obtain canonical versions/movements from the append-only tables in one database snapshot; mutable projection history copies are not authoritative.
+
+Cancellation uses the same transaction/repository ports and is implemented by a separate module use case and controller. It refunds the annual premium effective on the cancellation date, including accepted future or same-day endorsements, using actual remaining/term days and cent rounding away from zero. For example, a 2027 calendar-year policy initially priced at EUR 150.00, endorsed to EUR 240.00 effective July 1, and cancelled September 1 refunds EUR 80.22 (`240 * 122 / 365`). Its initial and endorsement records remain unchanged; the cancellation adds a version with annual premium `"0.00"` and a negative movement.
+
+Scheduling cancellation immediately closes further endorsements/cancellations under D07. Until its effective UTC business date, status/current premium remain active/in force; on that date status becomes cancelled and premium in force becomes zero. A cancelled policy remains cancelled after its original term ends. Repeating a scheduled cancellation returns `POLICY_CHANGE_CLOSED`; changing an effectively cancelled or expired policy returns `POLICY_NOT_ACTIVE`. Neither appends history. A stale version on an otherwise open policy returns `VERSION_CONFLICT`. Search is still a planned operation.
 
 Example endorsement input: `{"insuredValue":"200000.00","effectiveDate":"2027-07-01","reason":"Synthetic contents increase.","expectedVersion":1}`. Example cancellation input: `{"effectiveDate":"2027-07-01","reason":"Synthetic business closure.","expectedVersion":2}`. Each requires a frozen clock at or before the effective date for acceptance tests.
 

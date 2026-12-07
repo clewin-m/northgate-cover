@@ -2,11 +2,12 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Api, Context, Policy, Problem, Quote, QuoteInput, EndorseInput } from './api';
+import { Api, Context, Policy, Problem, Quote, QuoteInput, EndorseInput, CancelInput } from './api';
 import { EndorsementForm } from './policies/endorsement-form';
+import { CancellationForm } from './policies/cancellation-form';
 import { calendarDate, displayZone, euros, instant } from './display';
 
-@Component({ selector: 'app-root', imports: [ReactiveFormsModule, EndorsementForm], templateUrl: './app.html', styleUrl: './app.css' })
+@Component({ selector: 'app-root', imports: [ReactiveFormsModule, EndorsementForm, CancellationForm], templateUrl: './app.html', styleUrl: './app.css' })
 export class App {
   private readonly api = inject(Api);
   private readonly fb = inject(FormBuilder);
@@ -16,6 +17,7 @@ export class App {
   readonly problem = signal<Problem | null>(null);
   readonly busy = signal(false);
   readonly confirmation = signal('');
+  readonly mutationForm = signal<'endorsement' | 'cancellation' | null>(null);
   readonly zone = displayZone();
   readonly money = euros;
   readonly date = calendarDate;
@@ -43,11 +45,21 @@ export class App {
   openExisting() { const id = this.problem()?.existingPolicyId; if (id) this.openPolicy(id); }
   openPolicy(id: string) { this.run(this.api.policy(id), policy => { this.policy.set(policy); this.quote.set(null); this.location('policy', policy.id); }); }
   endorse(input: EndorseInput) {
+    this.mutationForm.set('endorsement');
     this.confirmation.set('');
     this.run(this.api.endorse(this.policy()!.id, input), policy => {
       this.policy.set(policy);
       const movement = policy.movements.at(-1)!;
       this.confirmation.set(`Endorsement recorded: ${this.money(movement.amount)} premium movement, effective ${this.date(movement.effectiveDate)}.`);
+    });
+  }
+  cancel(input: CancelInput) {
+    if (this.busy()) return;
+    this.mutationForm.set('cancellation'); this.confirmation.set('');
+    this.run(this.api.cancel(this.policy()!.id, input), policy => {
+      this.policy.set(policy);
+      const movement = policy.movements.at(-1)!;
+      this.confirmation.set(`Cancellation recorded: ${this.money(movement.amount)} refund movement, effective ${this.date(movement.effectiveDate)}. Further changes are closed.`);
     });
   }
   reset() { this.quote.set(null); this.policy.set(null); this.problem.set(null); this.confirmation.set(''); history.replaceState(null, '', location.pathname); }

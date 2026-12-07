@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EndorseInput, Policy, Problem } from '../api';
 import { calendarDate } from '../display';
 
-@Component({ selector: 'app-endorsement-form', imports: [ReactiveFormsModule], templateUrl: './endorsement-form.html', styleUrl: './endorsement-form.css' })
+@Component({ selector: 'app-endorsement-form', imports: [ReactiveFormsModule], templateUrl: './endorsement-form.html', styleUrl: './policy-change-form.css' })
 export class EndorsementForm {
   readonly policy = input.required<Policy>();
   readonly businessDate = input.required<string>();

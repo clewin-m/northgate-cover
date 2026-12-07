@@ -3,7 +3,7 @@
   "info": {
     "title": "Northgate Cover API",
     "version": "1.0.0",
-    "description": "Contract-first baseline. Eight operations are implemented, including endorsement; search and cancellation remain planned. English messages; synthetic single agent; EUR money strings; UTC audit instants; date-only coverage values. See api.md and spec.md for business rules and delivery restrictions."
+    "description": "Contract-first baseline. Nine operations are implemented, including endorsement and cancellation; search remains planned. English messages; synthetic single agent; EUR money strings; UTC audit instants; date-only coverage values. See api.md and spec.md for business rules and delivery restrictions."
   },
   "servers": [{"url": "/", "description": "Same-origin application host"}],
   "security": [],
@@ -156,7 +156,7 @@
       "post": {
         "operationId": "cancelPolicy", "tags": ["Policies"], "summary": "Record effective cancellation and its prorated refund",
         "description": "Use the annual premium effective at cancellation, not an outdated initial premium. Delivery restriction: chronological entry; accepting cancellation closes the change sequence. Status changes on the effective date, not early.",
-        "x-delivery-status": "planned", "x-requirements": ["R04", "NFR1", "NFR2"],
+        "x-delivery-status": "implemented", "x-requirements": ["R04", "NFR1", "NFR2"],
         "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CancelPolicyRequest"}, "example": {"effectiveDate": "2027-07-01", "reason": "Synthetic business closure.", "expectedVersion": 2}}}},
         "responses": {
           "200": {"description": "Cancellation version and negative refund recorded", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PolicyDetail"}}}},

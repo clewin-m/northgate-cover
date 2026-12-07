@@ -113,3 +113,9 @@ const endorsed = await request('POST',`/api/policies/${policy.id}/endorsements`,
 assert.equal(endorsed.version,2);
 await request('POST',`/api/policies/${policy.id}/endorsements`,{insuredValue:'100000.00',effectiveDate:context.businessDate,reason:'Synthetic stale request.',expectedVersion:1},'endorsePolicy',409);
 console.log('PASS: endorsement success and stale-version payload schemas');
+
+const cancelled = await request('POST',`/api/policies/${policy.id}/cancellations`,{effectiveDate:context.businessDate,reason:'Synthetic contract cancellation.',expectedVersion:2},'cancelPolicy',200);
+assert.equal(cancelled.version,3); assert.equal(cancelled.status,'cancelled'); assert.equal(cancelled.annualPremiumInForce,'0.00');
+await request('POST',`/api/policies/${policy.id}/cancellations`,{effectiveDate:context.businessDate,reason:'Synthetic duplicate cancellation.',expectedVersion:3},'cancelPolicy',409);
+await request('POST',`/api/policies/${policy.id}/endorsements`,{insuredValue:'100000.00',effectiveDate:context.businessDate,reason:'Synthetic forbidden change.',expectedVersion:3},'endorsePolicy',409);
+console.log('PASS: cancellation success, repeat rejection and post-cancellation endorsement schemas');

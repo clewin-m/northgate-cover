@@ -51,12 +51,15 @@ Before adding endorsement behavior, finish the architecture correction requested
 - [x] Read canonical history from guarded tables in a coherent transaction; verify rollback, restart survival, and projection-copy tampering.
 - [x] Update OpenAPI delivery status, regenerate unchanged transport shapes, and verify runtime/response conformance.
 - [x] Present final diff/check results and live browser walkthrough; obtain separate endorsement commit approval (2026-12-07).
+- [x] Create the approved endorsement commit, including the carried README (`d0b3876`).
 
 ## Increment 3: cancellation
 
-- [ ] Implement effective-date refund, version/movement append, scheduled/effective status, and post-cancellation change prevention (R04).
-- [ ] Verify refund uses the premium effective at cancellation, sign/rounding, term boundaries, repeat cancellation, stale version, and D07 lock.
-- [ ] Update OpenAPI, regenerate types, run relevant checks, and obtain commit approval.
+- [x] Implement effective-date refund, version/movement append, scheduled/effective status, and post-cancellation change prevention (R04 subject to D07).
+- [x] Verify refund uses the premium effective at cancellation, sign/rounding, term boundaries, repeat cancellation, stale version, D07 lock, transaction rollback, and restart survival (59 backend cases passed).
+- [x] Update OpenAPI, regenerate unchanged transport shapes, and verify nine runtime operations plus actual cancellation/error response schemas.
+- [x] Complete real desktop/mobile browser flows and bounded screenshot review (14 browser cases passed).
+- [x] Present the final diff/check results and live walkthrough; obtain cancellation commit approval (2026-12-07).
 
 ## Increment 4: history and search
 

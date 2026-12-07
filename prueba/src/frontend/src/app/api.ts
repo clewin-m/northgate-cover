@@ -7,6 +7,7 @@ export type Context = components['schemas']['ApplicationContext'];
 export type Problem = components['schemas']['Problem'];
 export type QuoteInput = components['schemas']['CreateQuoteRequest'];
 export type EndorseInput = components['schemas']['EndorsePolicyRequest'];
+export type CancelInput = components['schemas']['CancelPolicyRequest'];
 @Injectable({ providedIn: 'root' })
 export class Api {
   private readonly http = inject(HttpClient);
@@ -17,4 +18,5 @@ export class Api {
   issue(id: string) { return this.http.post<Policy>(`/api/quotes/${encodeURIComponent(id)}/issue`, null); }
   policy(id: string) { return this.http.get<Policy>(`/api/policies/${encodeURIComponent(id)}`); }
   endorse(id: string, input: EndorseInput) { return this.http.post<Policy>(`/api/policies/${encodeURIComponent(id)}/endorsements`, input); }
+  cancel(id: string, input: CancelInput) { return this.http.post<Policy>(`/api/policies/${encodeURIComponent(id)}/cancellations`, input); }
 }

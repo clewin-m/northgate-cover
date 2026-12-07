@@ -1,0 +1,11 @@
+<details>
+  <summary>Cancel this policy</summary>
+  <h3>Record cancellation</h3>
+  <p>The API records a prorated refund using the premium effective on the cancellation date. Cover and the premium in force end on that date.</p>
+  <p>Recording cancellation closes further changes immediately, including when cancellation is scheduled for later. Earliest effective date: <strong>{{ date(minimumDate()) }}</strong>.</p>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label for="cancelDate">Cancellation effective date</label><input id="cancelDate" type="date" formControlName="effectiveDate" [min]="minimumDate()" [max]="policy().endDate" [attr.aria-invalid]="invalid('effectiveDate') ? true : null" aria-describedby="cancel-date-error" /><div id="cancel-date-error" class="error">@if(form.controls.effectiveDate.touched && form.controls.effectiveDate.invalid){Choose a cancellation date.}@for(message of errors('effectiveDate');track message){<p>{{message}}</p>}</div>
+    <label for="cancelReason">Reason for cancellation</label><textarea id="cancelReason" formControlName="reason" maxlength="500" rows="3" [attr.aria-invalid]="invalid('reason') ? true : null" aria-describedby="cancel-reason-error"></textarea><div id="cancel-reason-error" class="error">@if(form.controls.reason.touched && form.controls.reason.invalid){Record why the policy is being cancelled.}@for(message of errors('reason');track message){<p>{{message}}</p>}</div>
+    <button type="submit" [disabled]="busy()">{{ busy() ? 'Recording...' : 'Record cancellation and close changes' }}</button>
+  </form>
+</details>
