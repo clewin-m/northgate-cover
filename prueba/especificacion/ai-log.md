@@ -284,3 +284,21 @@ The preceding 75-case backend audit remains applicable because backend source is
 The increment awaits separate user approval for its descriptive commit. Nothing has been committed or pushed during this correction, and no history/timestamps were rewritten.
 
 The user explicitly approved this correction's commit on 2026-12-07. This supersedes the pending gate above and authorizes `fix: refresh business dates across UTC rollover`, including the reviewed documentation and approval-status updates. No push or history/timestamp rewrite is authorized. The previously recorded test results apply; no runtime source changed after those checks.
+
+## README reviewer-guide review
+
+The user requested a final check that README answers the assessment's prompts, reflects the actual exercise, and explains setup, automated tests, and functional navigation clearly. Reviewed the original README template from its import commit, the untouched statement, Compose/Dockerfiles, npm scripts, contract/browser configuration, test namespaces, API routes, and SQLite path resolution. Questionnaire files were excluded throughout. The same Codex session/shell/patch tools were used; no new model, delegated agent, or application change was introduced.
+
+Reworked only the authored README guidance: explicit clone/root/start/status instructions; automatic database initialization and lack of login/seed/secret setup; application/health/OpenAPI URLs; test categories, counts, locations and data isolation; host Chrome prerequisites and browser diagnostics; a seven-step manual walkthrough with expected results; separate native development terminals; focused backend filters; contract URL configuration; persistence/stop/restart guidance; and troubleshooting. Preserved all original template headings/prompts and kept the disclosed R03/R04 limitation and historical verification boundaries. Updated OpenAPI prose to say all ten operations are implemented. Source/status cross-checks corrected draft wording about native database paths (process working directory) and Compose health (API healthy, web running without its own probe).
+
+Fresh observed checks during this review:
+
+- Native focused `dotnet test` commands with `--no-restore --no-build --nologo` and the documented FullyQualifiedName filters passed: 10 Domain/Application cases, 62 API/SQLite cases, and 3 architecture cases; no skips/failures. Existing binaries were used, with unchanged backend source; this was not a fresh build/restore.
+- `docker compose config --quiet` and `docker compose ps` passed. The existing API was healthy and web was running. Application URL returned HTTP 200; `/api/health` returned `{"status":"healthy"}`; `/openapi/v1.json` returned OpenAPI 3.1.1.
+- `npm run contract:check -- --offline` passed full committed-document validation and generated Angular type freshness. The previous 15 frontend and 18 real-API browser results remain the latest complete frontend evidence; those suites were not rerun for prose changes.
+- Scoped tracked-file hygiene checks found no build/dependency/database/private-key artifacts or common credential signatures. This was a heuristic check, not a security guarantee. The statement is unchanged since import `e7a4f34`; the older repository seed commit `61aacf1` predates that file and is not the comparison baseline.
+- GitHub CLI was unavailable, so the read-only public GitHub API was used. It reported `clewin-m/northgate-cover` public and remote main at `61aacf1` at the time of this check. Local approved feature/documentation commits have not been pushed. No remote mutation occurred.
+
+No fresh clone, entire clean-checkout rebuild, manual browser walkthrough, dependency installation, data reset, commit, or push was performed during this documentation review. The setup/history evidence remains explicitly separated in README. The README and this factual log await the user's separate documentation commit approval.
+
+The user explicitly approved the reviewer-guide documentation commit on 2026-12-07. This supersedes the pending gate above and authorizes `docs: clarify reviewer setup and validation guide`, containing README and this log's approval update. No application source changed, and no push or history/timestamp rewrite is authorized.
