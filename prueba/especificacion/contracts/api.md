@@ -1,6 +1,6 @@
 # Angular-API contract
 
-Status: baseline approved on 2026-12-07 and committed before implementation. `openapi.json` is the machine-readable authority for shapes; `../spec.md` defines business semantics. The seven first-slice operations are implemented; search, endorsement, and cancellation remain planned. Both files must change together when semantics or schemas change.
+Status: baseline approved on 2026-12-07 and committed before implementation. `openapi.json` is the machine-readable authority for shapes; `../spec.md` defines business semantics. Eight operations, including endorsement, are implemented; search and cancellation remain planned. Both files must change together when semantics or schemas change.
 
 ## Conventions
 
@@ -48,6 +48,10 @@ Issue takes no client premium or actor. It copies the quote, atomically creates 
 ## Policy projection and change requests
 
 `PolicyDetail.version` is the latest accepted sequence, including future changes, and is the `expectedVersion` for the next mutation. This is separate from the sequence currently effective. A stale request returns `VERSION_CONFLICT` with no change.
+
+Endorsement is implemented through Domain rules, an Application use case/repository port, and the SQLite transaction adapter. Dates must be today or later within the cover period and on or after the latest accepted effective date (D07). The annual-premium difference is prorated over actual remaining days divided by actual term days (365 or 366), then rounded once to cents away from zero. Zero movements are retained. For a 2027 calendar-year Office policy changing from EUR 100,000.00 to EUR 200,000.00 on July 1, the annual premiums are EUR 150.00 and EUR 240.00; the movement is EUR 45.37. Before July 1 the current insured value/premium remain unchanged, while the new version is visible as scheduled.
+
+The policy projection, new version, and movement commit together. Reads obtain canonical versions/movements from the append-only tables in one database snapshot; mutable projection history copies are not authoritative. Cancellation behavior below remains the target contract, not an implemented cancellation endpoint.
 
 Example endorsement input: `{"insuredValue":"200000.00","effectiveDate":"2027-07-01","reason":"Synthetic contents increase.","expectedVersion":1}`. Example cancellation input: `{"effectiveDate":"2027-07-01","reason":"Synthetic business closure.","expectedVersion":2}`. Each requires a frozen clock at or before the effective date for acceptance tests.
 

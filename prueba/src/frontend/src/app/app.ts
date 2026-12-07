@@ -2,10 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Api, Context, Policy, Problem, Quote, QuoteInput } from './api';
+import { Api, Context, Policy, Problem, Quote, QuoteInput, EndorseInput } from './api';
+import { EndorsementForm } from './policies/endorsement-form';
 import { calendarDate, displayZone, euros, instant } from './display';
 
-@Component({ selector: 'app-root', imports: [ReactiveFormsModule], templateUrl: './app.html', styleUrl: './app.css' })
+@Component({ selector: 'app-root', imports: [ReactiveFormsModule, EndorsementForm], templateUrl: './app.html', styleUrl: './app.css' })
 export class App {
   private readonly api = inject(Api);
   private readonly fb = inject(FormBuilder);
@@ -14,6 +15,7 @@ export class App {
   readonly policy = signal<Policy | null>(null);
   readonly problem = signal<Problem | null>(null);
   readonly busy = signal(false);
+  readonly confirmation = signal('');
   readonly zone = displayZone();
   readonly money = euros;
   readonly date = calendarDate;
@@ -40,7 +42,15 @@ export class App {
   issue() { if (!this.busy()) this.run(this.api.issue(this.quote()!.id), policy => { this.policy.set(policy); this.quote.set(null); this.location('policy', policy.id); }); }
   openExisting() { const id = this.problem()?.existingPolicyId; if (id) this.openPolicy(id); }
   openPolicy(id: string) { this.run(this.api.policy(id), policy => { this.policy.set(policy); this.quote.set(null); this.location('policy', policy.id); }); }
-  reset() { this.quote.set(null); this.policy.set(null); this.problem.set(null); history.replaceState(null, '', location.pathname); }
+  endorse(input: EndorseInput) {
+    this.confirmation.set('');
+    this.run(this.api.endorse(this.policy()!.id, input), policy => {
+      this.policy.set(policy);
+      const movement = policy.movements.at(-1)!;
+      this.confirmation.set(`Endorsement recorded: ${this.money(movement.amount)} premium movement, effective ${this.date(movement.effectiveDate)}.`);
+    });
+  }
+  reset() { this.quote.set(null); this.policy.set(null); this.problem.set(null); this.confirmation.set(''); history.replaceState(null, '', location.pathname); }
   fieldErrors(field: string) { return this.problem()?.errors[field] ?? []; }
   private location(key: string, id: string) { history.replaceState(null, '', `?${key}=${encodeURIComponent(id)}`); }
   private run<T>(request: Observable<T>, accept: (value: T) => void) {

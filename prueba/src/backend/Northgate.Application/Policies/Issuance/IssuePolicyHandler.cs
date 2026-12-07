@@ -16,6 +16,6 @@ public sealed class IssuePolicyHandler(IUnitOfWorkFactory units, TimeProvider cl
         unit.Policies.Add(policy);
         unit.Quotes.Update(quote);
         unit.Commit();
-        return new PolicyResult(policy.Snapshot, policy.StatusAt(now), policy.CoverageHasStartedAt(now));
+        return new PolicyResult(policy.Snapshot, policy.StatusAt(now), policy.CoverageHasStartedAt(now), policy.VersionInForceAt(now));
     }
 }

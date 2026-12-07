@@ -3,7 +3,7 @@
   "info": {
     "title": "Northgate Cover API",
     "version": "1.0.0",
-    "description": "Contract-first baseline. Seven first-slice operations are implemented; search, endorsement and cancellation remain planned. English messages; synthetic single agent; EUR money strings; UTC audit instants; date-only coverage values. See api.md and spec.md for business rules and delivery restrictions."
+    "description": "Contract-first baseline. Eight operations are implemented, including endorsement; search and cancellation remain planned. English messages; synthetic single agent; EUR money strings; UTC audit instants; date-only coverage values. See api.md and spec.md for business rules and delivery restrictions."
   },
   "servers": [{"url": "/", "description": "Same-origin application host"}],
   "security": [],
@@ -138,7 +138,7 @@
       "post": {
         "operationId": "endorsePolicy", "tags": ["Policies"], "summary": "Change insured value with a prorated premium movement",
         "description": "Effective date must be today or later and within the term. Delivery restriction: changes must be entered in nondecreasing effective-date order; a recorded cancellation closes further changes. Append version and signed movement atomically. Future versions do not replace current values early.",
-        "x-delivery-status": "planned", "x-requirements": ["R03", "NFR1", "NFR2"],
+        "x-delivery-status": "implemented", "x-requirements": ["R03", "NFR1", "NFR2"],
         "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EndorsePolicyRequest"}, "example": {"insuredValue": "200000.00", "effectiveDate": "2027-07-01", "reason": "Synthetic contents increase.", "expectedVersion": 1}}}},
         "responses": {
           "200": {"description": "Version and premium movement recorded", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PolicyDetail"}}}},

@@ -10,7 +10,7 @@ internal static class PolicyResponseMapper
         var state = result.Snapshot;
         return new PolicyResponse(state.Id, state.PolicyNumber, state.QuoteId, state.BusinessName, state.BusinessType,
             state.Term.StartDate, state.Term.EndDate, state.Term.EndDateExclusive, "EUR", result.Status,
-            result.CoverageHasStarted, state.InsuredValue.ToString(), state.AnnualPremium.ToString(), state.Versions.Length,
+            result.CoverageHasStarted, result.VersionInForce.InsuredValue.ToString(), result.VersionInForce.AnnualPremium.ToString(), state.Versions.Length,
             state.IssuedAt, state.Versions.Select(value => new PolicyVersionResponse(value.Id, value.Sequence, value.Type,
                 value.EffectiveDate, value.InsuredValue.ToString(), value.AnnualPremium.ToString(), value.RecordedAt, value.Actor, value.Reason)).ToArray(),
             state.Movements.Select(value => new PremiumMovementResponse(value.Id, value.VersionSequence, value.Type,

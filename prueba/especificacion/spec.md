@@ -1,6 +1,6 @@
 # Small business policies specification
 
-Status: baseline approved on 2026-12-07, including SQLite, and committed as `b5a7131` before implementation. The first quote/review/issuance slice is implemented; actual verification and pending criteria are tracked in `tasks.md` and `ai-log.md`.
+Status: baseline approved on 2026-12-07, including SQLite, and committed as `b5a7131` before implementation. Quote/review/issuance and endorsement (subject to D07) are implemented; actual verification and pending criteria are tracked in `tasks.md` and `ai-log.md`.
 
 ## Scope and authority
 

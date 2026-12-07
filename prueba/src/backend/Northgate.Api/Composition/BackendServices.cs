@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Northgate.Api.Common.Errors;
 using Northgate.Api.Common.Serialization;
 using Northgate.Application.Policies.Get;
+using Northgate.Application.Policies.Endorsement;
 using Northgate.Application.Policies.Issuance;
 using Northgate.Application.Quotes.Create;
 using Northgate.Application.Quotes.Get;
@@ -40,6 +41,7 @@ internal static class BackendServices
         services.AddScoped<ReviewQuoteHandler>();
         services.AddScoped<IssuePolicyHandler>();
         services.AddScoped<GetPolicyHandler>();
+        services.AddScoped<EndorsePolicyHandler>();
         services.AddScoped<GetApplicationContextHandler>();
         services.AddSqliteInfrastructure(provider => provider.GetRequiredService<IConfiguration>()["Database:Path"] ?? "data/northgate.db");
         return services;

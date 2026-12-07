@@ -1,6 +1,6 @@
 # Implementation and delivery plan
 
-Status: baseline and SQLite approved on 2026-12-07; specification-only commit `b5a7131` preceded implementation. First-slice verification is recorded in `ai-log.md`; its implementation commit awaits review.
+Status: baseline and SQLite approved on 2026-12-07; specification-only commit `b5a7131` preceded implementation. The approved first slice and architecture correction were committed as `e06d16f`. Endorsement is implemented and under separate commit review; verification is recorded in `ai-log.md`.
 
 ## Architecture
 

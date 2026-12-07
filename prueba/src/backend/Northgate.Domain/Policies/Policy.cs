@@ -1,12 +1,13 @@
 using Northgate.Domain.Policies.History;
 using Northgate.Domain.Quotes;
+using Northgate.Domain.Rating;
 using Northgate.Domain.Shared;
 
 namespace Northgate.Domain.Policies;
 
 public sealed class Policy
 {
-    public PolicySnapshot Snapshot { get; }
+    public PolicySnapshot Snapshot { get; private set; }
     private Policy(PolicySnapshot snapshot) => Snapshot = snapshot;
 
     public static Policy Issue(Quote quote, string policyNumber, DateTime utcNow, string actor)
@@ -25,6 +26,38 @@ public sealed class Policy
     }
 
     public static Policy Restore(PolicySnapshot snapshot) => new(snapshot);
+    public PolicyVersion VersionInForceAt(DateTime utcNow) => Snapshot.Versions
+        .Where(version => version.EffectiveDate <= DateOnly.FromDateTime(utcNow))
+        .OrderBy(version => version.EffectiveDate).ThenBy(version => version.Sequence).LastOrDefault()
+        ?? Snapshot.Versions[0];
+
+    public void Endorse(InsuredValue value, DateOnly effectiveDate, string reason, int expectedVersion, DateTime utcNow, string actor)
+    {
+        if (StatusAt(utcNow) != PolicyStatus.Active)
+            throw new DomainRuleException("POLICY_NOT_ACTIVE", "Only an active policy can be changed.");
+        if (Snapshot.ScheduledCancellationDate is not null)
+            throw new DomainRuleException("POLICY_CHANGE_CLOSED", "A recorded cancellation closes further policy changes.");
+        var previous = Snapshot.Versions[^1];
+        if (expectedVersion != previous.Sequence)
+            throw new DomainRuleException("VERSION_CONFLICT", "This policy has changed. Reload it before submitting another change.");
+        var today = DateOnly.FromDateTime(utcNow);
+        if (effectiveDate < today || effectiveDate < Snapshot.Term.StartDate || effectiveDate >= Snapshot.Term.EndDateExclusive)
+            throw DomainRuleException.Invalid("effectiveDate", "Choose today or later, within the policy's cover period (UTC business date).");
+        if (effectiveDate < previous.EffectiveDate)
+            throw new DomainRuleException("CHANGE_ORDER_CONFLICT", "Choose an effective date on or after the latest recorded change.");
+        var normalizedReason = RequiredText.Normalize(reason, 500, "reason");
+        var normalizedActor = RequiredText.Normalize(actor, 100, "actor");
+        var premium = PremiumCalculator.Annual(value, Snapshot.BusinessType);
+        var remainingDays = Snapshot.Term.EndDateExclusive.DayNumber - effectiveDate.DayNumber;
+        var termDays = Snapshot.Term.EndDateExclusive.DayNumber - Snapshot.Term.StartDate.DayNumber;
+        var amount = Money.Rounded((premium.Amount - previous.AnnualPremium.Amount) * remainingDays / termDays);
+        var sequence = previous.Sequence + 1;
+        var version = new PolicyVersion(Guid.NewGuid(), sequence, ChangeType.Endorsement, effectiveDate,
+            value, premium, utcNow, normalizedActor, normalizedReason);
+        var movement = new PremiumMovement(Guid.NewGuid(), sequence, ChangeType.Endorsement, amount,
+            effectiveDate, utcNow, normalizedActor, normalizedReason);
+        Snapshot = Snapshot with { Versions = Snapshot.Versions.Add(version), Movements = Snapshot.Movements.Add(movement) };
+    }
     public bool CoverageHasStartedAt(DateTime utcNow) => DateOnly.FromDateTime(utcNow) >= Snapshot.Term.StartDate;
     public PolicyStatus StatusAt(DateTime utcNow)
     {

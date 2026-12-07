@@ -7,7 +7,7 @@ internal sealed class SqlitePolicyReader(SqliteConnectionFactory connections) : 
     public Policy? Find(Guid id)
     {
         using var connection = connections.Open();
-        var payload = SqliteCommands.Scalar(connection, null, "SELECT payload FROM Policies WHERE id=$id;", ("$id", id.ToString()));
-        return payload is string text ? PolicyDocumentMapper.ToDomain(PersistenceJson.Deserialize<PolicyDocument>(text)) : null;
+        using var transaction = SqliteOperation.Run(() => connection.BeginTransaction(deferred: true));
+        return SqlitePolicyRepository.Find(connection, transaction, id);
     }
 }

@@ -42,12 +42,15 @@ Before adding endorsement behavior, finish the architecture correction requested
 - [x] Complete and record final architecture/domain/regression/contract/browser, solution/Docker/lockfile/doc, and existing-volume compatibility checks (33 backend tests, 6 browser cases, contract checks, and saved-record comparison passed).
 - [x] Record the user's architecture correction and clarification that SQLite is the sole provider.
 - [x] Present the revised increment and live walkthrough; obtain user approval (2026-12-07).
+- [x] Create the approved first-increment commit (`e06d16f`); retain the omitted README changes for the next reviewed diff without rewriting history.
 
 ## Increment 2: endorsement
 
-- [ ] Implement value/effective-date/reason validation, concurrency version, rating/proration, and atomic version/movement append (R03, NFR1/NFR2).
-- [ ] Add current/scheduled premium display; cover increase/decrease/zero movement, first/last day, leap term, stale version, and D07 conflicts.
-- [ ] Update OpenAPI, regenerate types, run relevant checks, and obtain commit approval.
+- [x] Implement value/effective-date/reason validation, concurrency version, rating/proration, and atomic version/movement append (R03 subject to D07, NFR1/NFR2).
+- [x] Add current/scheduled premium display; cover increase/decrease/zero movement, first/last day, leap term, half-cent rounding, stale version, and D07 conflicts.
+- [x] Read canonical history from guarded tables in a coherent transaction; verify rollback, restart survival, and projection-copy tampering.
+- [x] Update OpenAPI delivery status, regenerate unchanged transport shapes, and verify runtime/response conformance.
+- [x] Present final diff/check results and live browser walkthrough; obtain separate endorsement commit approval (2026-12-07).
 
 ## Increment 3: cancellation
 

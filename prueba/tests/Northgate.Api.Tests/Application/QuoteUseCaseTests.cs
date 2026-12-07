@@ -72,6 +72,8 @@ public sealed class QuoteUseCaseTests
             void IQuoteRepository.Add(Quote quote) => quotes.Add(quote.Snapshot.Id, quote.Snapshot);
             void IQuoteRepository.Update(Quote quote) => quotes[quote.Snapshot.Id] = quote.Snapshot;
             void IPolicyRepository.Add(Policy policy) => policies.Add(policy.Snapshot.Id, policy.Snapshot);
+            Policy? IPolicyRepository.GetForUpdate(Guid id) => policies.TryGetValue(id, out var value) ? Policy.Restore(value) : null;
+            void IPolicyRepository.UpdateWithHistory(Policy policy, int previousVersion) => policies[policy.Snapshot.Id] = policy.Snapshot;
             void IReviewDecisionRepository.Append(Guid id, ReviewDecision decision) { }
             string IPolicyNumberGenerator.Next() => $"NC-{++counter:D8}";
             public void Commit()

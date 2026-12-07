@@ -108,3 +108,8 @@ await request('GET',`/api/policies/${policy.id}`,undefined,'getPolicy',200);
 await request('POST',`/api/quotes/${quote.id}/issue`,undefined,'issuePolicy',409);
 await request('POST','/api/quotes',{businessName:'Synthetic Invalid',businessType:'office',insuredValue:'9999.99',startDate:context.minimumStartDate},'createQuote',400);
 console.log('PASS: actual success/error payloads validate against the committed JSON schemas');
+
+const endorsed = await request('POST',`/api/policies/${policy.id}/endorsements`,{insuredValue:'600000.00',effectiveDate:context.businessDate,reason:'Synthetic contract endorsement.',expectedVersion:1},'endorsePolicy',200);
+assert.equal(endorsed.version,2);
+await request('POST',`/api/policies/${policy.id}/endorsements`,{insuredValue:'100000.00',effectiveDate:context.businessDate,reason:'Synthetic stale request.',expectedVersion:1},'endorsePolicy',409);
+console.log('PASS: endorsement success and stale-version payload schemas');

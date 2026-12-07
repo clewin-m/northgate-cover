@@ -26,31 +26,59 @@ Use your own pace: commit as you work. Your commit history is part of what we re
 
 List every AI tool you used (name, model or version if known) and for what: specification, code, tests, questionnaire, review.
 
-(your answer)
+OpenAI Codex desktop assisted with the technical exercise: specification, architecture, implementation, tests, and review. The session identifies the GPT-6 family; the exact serving model identifier is not exposed. Spec Kit CLI `0.8.11.dev0` supplied the constitution/specification/plan/tasks workflow without repository initialization. Impeccable `4.5.2` informed readable operational forms, states, and errors. Neither is a separate model.
+
+Codex used shell/patch tools and official public documentation research. Angular CLI `22.3.0` initially scaffolded the frontend; the implemented application pins supported Angular `21.2.27`, CLI/build `21.2.32`, TypeScript `5.9.3`, and Node `24.20.0` for compatibility with OpenAPI type generation. Detailed tools, corrections, and observed evidence are in [the AI log](prueba/especificacion/ai-log.md). AI assistance is restricted to the technical exercise.
 
 ## Specification summary
 
 Summarize your specification for the technical exercise: scope, the main requirements, and the assumptions you made.
 
-(your answer)
+The [specification](prueba/especificacion/spec.md) defines R01-R07 and NFR1-NFR2 with measurable criteria, assumptions, and examples. The approved baseline was committed as `b5a7131` before application implementation.
+
+Angular calls the .NET API to create a quote, approve/reject required review, issue a policy once, and retrieve its version and premium movement history. The second increment adds insured-value endorsements, signed prorated movements, concurrency protection, and scheduled/current values. File-backed SQLite persists data across restarts. Cancellation (R04), search/pagination (R06), and their history/state checks remain pending. R03 has the chronological-entry limitation described below.
+
+The [OpenAPI 3.1 contract](prueba/especificacion/contracts/openapi.json) contains the complete target API and marks implemented versus planned operations. Angular transport types are generated from it. Tests compare runtime API operation/parameter/required-field/type/format/enum shapes and validate actual responses against the committed JSON schemas. Financial calculations use decimal arithmetic in Domain and integer-cent financial columns in Infrastructure; amounts travel as exact two-decimal strings.
+
+The backend structure was revised after the user's architecture review. It is one deployable application with four separately compiled projects, organized internally by business module:
+
+| Project | Owns |
+|---|---|
+| `Northgate.Domain` | Quote/Policy aggregates, rating, insured-value/money/term value objects, review/issuance rules, immutable history. No HTTP, JSON, configuration, or database-provider dependency. |
+| `Northgate.Application` | Focused create/get/review/issue/endorse use cases, module repository/read ports, clock/actor coordination, and the atomic unit-of-work interface. References Domain. |
+| `Northgate.Infrastructure` | The only data-access implementation: SQLite connections, migrations, transactions, numbering, module repositories/readers, independent persistence records, and provider-error translation. References Application/Domain. |
+| `Northgate.Api` | Thin module controllers, separate request/response DTO files, mapping, JSON/OpenAPI metadata, HTTP errors, and dependency composition. Infrastructure is selected only at composition/startup. |
+
+For example: `QuotesController` -> `CreateQuoteHandler` -> `IQuoteRepository` -> `SqliteQuoteRepository`. Review and issuance coordinate repositories through `IInsuranceUnitOfWork`; their rules remain in the aggregates. API DTOs are not persistence records. See [ADR 002](prueba/especificacion/decisions/002-backend-architecture.md) for the diagnosis, dependency direction, and verification criteria.
+
+Only SQLite is implemented. Replacing it would require another Infrastructure adapter and its own migrations, constraints, locking/transaction behavior, deployment configuration, and real-provider tests. The interfaces protect business/application code from that implementation change; they do not make a database migration automatic.
 
 ## Decisions taken
 
 The significant decisions you made, and why.
 
-(your answer)
+- SQLite was explicitly approved after [comparison with PostgreSQL](prueba/especificacion/decisions/001-persistence.md). A single API instance and embedded storage reduce reviewer setup. Transactions, a unique quote-to-policy constraint, foreign keys, and append-only history triggers protect the first flow.
+- Quotes above EUR 500,000.00 require human review. Quote pricing and review-rule snapshots remain stable if configuration changes. Authentication is outside the assessment; the server records synthetic actor `agent-demo`.
+- Store/return audit and expiry instants in UTC; display them in the browser's detected time zone with English formatting. Coverage/effective dates remain calendar dates. Validation uses the UTC business date, visibly identified in the UI. Terms use the clipped calendar anniversary; leap-day behavior is explicit in the specification.
+- Prefer two application containers: Angular static assets served by nginx, and the .NET API with a persistent SQLite volume. The web server proxies `/api` and `/openapi` to the API.
+- Change the OpenAPI contract, generated transport types, implementation, and relevant checks together whenever a schema changes. The original assessment remains unchanged.
+- Endorsements use the annual-premium difference times remaining days divided by actual term days (365 or 366), rounded once away from zero to cents. Positive, negative, and zero movements are retained. Future versions do not change today's displayed values. Policy history is read from guarded append-only records, independently of mutable projection copies.
 
 ## Options discarded
 
 What you considered and rejected, and the reason.
 
-(your answer)
+PostgreSQL was evaluated and deferred for this exercise, rather than implemented as a second provider. For more complex workloads, the ADR outlines measuring contention, adding PostgreSQL-specific migrations/guards, reconciling migrated financial data, testing real concurrency, and verifying multiple instances and backup/restore.
+
+An isolated frontend mock, runtime process-memory persistence, handwritten duplicate transport DTOs, and decorative UI work were rejected. The architecture uses module-specific repository/transaction ports for actual use cases and avoids a universal CRUD repository or an added mediator framework. An in-memory adapter exists only inside application tests to prove that use cases can run through their interfaces without HTTP or SQLite. Angular 22 with the selected OpenAPI generator was also discarded after npm detected incompatible TypeScript peer requirements; dependency installation was not forced.
 
 ## Corrections made to AI output
 
 Concrete cases where AI-generated output was wrong, incomplete, or contradicted your specification, what you did about it, and how you detected it.
 
-(your answer)
+User review found three omissions in the initial proposal: explicit OpenAPI maintenance, a documented PostgreSQL comparison before database selection, and local time-zone display despite UTC storage. The specification and implementation plan were corrected before their commit. Before approving the implementation commit, the user also rejected its concentrated contracts/Store structure and concrete SQLite coupling. The backend was refactored into module-oriented Domain/Application/Infrastructure/API projects with repositories and an atomic unit of work. The user clarified that PostgreSQL was a future option, not an implementation request; SQLite remains the only provider.
+
+Specification review also caught quote-specific error examples attached to generic policy errors and inconsistent trim/length wording. Execution then detected older vulnerable transitive .NET dependencies, the TypeScript peer conflict, incorrect generator path handling on Windows, and nullable-schema representation differences in the drift checker. These were corrected using actual restore/build/contract failures as evidence. The AI log distinguishes user corrections from agent review findings and test results.
 
 ## How to run the tests
 
@@ -58,10 +86,66 @@ How to run the backend tests, the frontend tests, and any integration tests.
 
 How to run the backend and the frontend **together**, step by step, from a clean checkout.
 
-(your answer)
+From the repository root, use Docker Desktop with its Linux engine running and Docker Compose available. Internet access is needed for initial image/package downloads. The pinned images provide the application runtimes; native .NET/Node installations are unnecessary for this path.
+
+```sh
+docker compose up --build -d --wait
+```
+
+Open [http://localhost:8080](http://localhost:8080). Both Angular and the API run through that origin. The runtime OpenAPI document is at [http://localhost:8080/openapi/v1.json](http://localhost:8080/openapi/v1.json). Enter synthetic business details; use `500000.01` insured value to exercise the review gate.
+
+Run the isolated backend tests, then frontend and live contract checks:
+
+```sh
+docker compose --profile test run --build --rm backend-tests
+docker compose --profile test run --build --rm frontend-tests
+```
+
+Backend tests live in `prueba/tests/Northgate.Api.Tests/`; the contract script is `prueba/tests/contract.mjs`; Angular unit tests live next to source. Backend tests create isolated temporary SQLite files and do not erase the demo database. Contract/browser smoke checks intentionally create synthetic demo records.
+
+The endorsement increment passes 47 backend cases: 34 API/SQLite integrations, 8 direct domain tests, 2 application-port tests, and 3 dependency-boundary tests. Three Angular date/time unit tests, live contract checks for eight operations, and all 10 desktop/mobile browser cases also pass. Existing pre-refactor quote/policy response data was preserved exactly across the retained-volume architecture upgrade. Browser checks include issuance, review, immediate/scheduled endorsement, reload, and server-error/input retention. These are scoped verification results; final clean-checkout acceptance remains pending.
+
+Normal service stop preserves the named database volume:
+
+```sh
+docker compose down
+```
+
+Do not add `--volumes` unless intentionally discarding the demo data.
+
+Native development additionally requires .NET SDK `10.0.404` (see `global.json`), Node `24.20.0`, and npm. From the root, run the API in one terminal:
+
+```sh
+dotnet restore Northgate.sln --locked-mode
+dotnet run --project prueba/src/backend/Northgate.Api --no-launch-profile --urls http://127.0.0.1:5080
+```
+
+In a second terminal:
+
+```sh
+cd prueba/src/frontend
+npm ci
+npm start
+```
+
+The native frontend uses [http://localhost:4200](http://localhost:4200) and proxies requests to the API. Native verification commands are `dotnet test prueba/tests/Northgate.Api.Tests` from the root and `npm test`, `npm run build`, and `npm run contract:check` from the frontend directory while the API is running. After changing the contract, run `npm run contract:generate` before building. `npm run contract:check -- --offline` validates OpenAPI/type freshness without a running API.
+
+The optional real-browser checks use installed Google Chrome, Node/npm dependencies, and the running Compose application:
+
+```sh
+cd prueba/src/frontend
+npm ci
+npm run test:e2e
+```
+
+They cover ordinary issuance, required review, immediate/scheduled endorsements, reload persistence, and server-error/input retention at desktop and mobile widths. Verification results and distinctions between native, container, browser, and final clean-checkout evidence are recorded in the AI log. Final clean-checkout verification remains reserved for delivery after approved increments are committed.
 
 ## Observations
 
 Known limits of your solution, what you would do with more time, and anything else the reader should know.
 
-(your answer)
+Two increments are implemented; this is not a completed assessment submission or production deployment. R04/R06 and cancellation-related history remain pending. R03 supports only nondecreasing effective-date entry: after a July 1 endorsement, a subsequently entered June 1 endorsement is rejected, even if June 1 is otherwise valid. Same-day changes are allowed in sequence. Cancellation is planned to close further changes once scheduled; only the endorsement guard against that state is currently implemented/tested. These are explicit limitations, not unrestricted R03/R04 coverage.
+
+The production npm dependency audit reported zero findings. Ten moderate development-tool advisories remain in the Angular CLI dependency tree; no claim of a clean full dependency audit is made. The reported critical Vitest and high tar findings were addressed, and updated .NET packages build without advisory warnings. No throughput benchmark or production operational acceptance is claimed.
+
+Commits require user approval, history/timestamps are preserved, and nothing is pushed. The final 30-minute delivery reserve is for clean-checkout smoke verification, relevant tests, and the final README/completion report. With more time, complete the pending flows first, then broaden operational hardening and resolve the remaining development-tool advisories with a verified toolchain upgrade.
